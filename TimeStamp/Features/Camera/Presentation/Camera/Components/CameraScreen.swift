@@ -67,7 +67,7 @@ struct CameraScreen: View {
                         }
                     }
                     .animation(nil, value: aspectRatio)
-                    .padding(.trailing, 18)
+                    .padding(.trailing, 8)
                     
                 }
             }
