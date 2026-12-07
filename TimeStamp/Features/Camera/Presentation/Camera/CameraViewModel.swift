@@ -71,6 +71,7 @@ final class CameraViewModel: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] in
                 guard let self = self else { return }
+                self.objectWillChange.send()
                 if self.cameraUseCase.isAuthorized {
                     let isFront = UserDefaults.standard.bool(forKey: "isFrontCamera")
                     self.cameraUseCase.startSession(isFront: isFront)
