@@ -17,9 +17,10 @@ protocol CameraDIContainerProtocol {
         onCaptured: @escaping (UIImage) -> Void
     ) -> CameraView
     
-    // 갤러리
+    // 갤러리 (사진선택화면)
     func makeGalleryView(
-        onImageSelected: @escaping (UIImage, Date?) -> Void
+        onImageSelected: @escaping (UIImage, Date?) -> Void,
+        onDismiss: @escaping () -> Void
     ) -> GalleryView
     
     // 사진 수정
@@ -63,6 +64,7 @@ final class CameraDIContainer: CameraDIContainerProtocol {
 
     func makeCameraTabView(onDismiss: @escaping () -> Void) -> CameraTabView {
         return CameraTabView(
+            makeViewModel: self.makeCameraViewModel(),
             diContainer: self,
             onDismiss: onDismiss
         )
@@ -99,12 +101,14 @@ final class CameraDIContainer: CameraDIContainerProtocol {
     }
 
     func makeGalleryView(
-        onImageSelected: @escaping (UIImage, Date?) -> Void
+        onImageSelected: @escaping (UIImage, Date?) -> Void,
+        onDismiss: @escaping () -> Void
     ) -> GalleryView {
         let viewModel = makeGalleryViewModel()
         return GalleryView(
             viewModel: viewModel,
-            onImageSelected: onImageSelected
+            onImageSelected: onImageSelected,
+            onDismiss: onDismiss
         )
     }
 
@@ -192,7 +196,10 @@ final class CameraDIContainer: CameraDIContainerProtocol {
 
 struct MockCameraDIContainer: CameraDIContainerProtocol {
     func makeCameraTabView(onDismiss: @escaping () -> Void) -> CameraTabView {
-        CameraTabView(diContainer: self, onDismiss: {})
+        CameraTabView(
+            makeViewModel: CameraViewModel(cameraManager: CameraManager()),
+            diContainer: self,
+            onDismiss: {})
     }
 
     func makeCameraView(
@@ -217,12 +224,14 @@ struct MockCameraDIContainer: CameraDIContainerProtocol {
     }
 
     func makeGalleryView(
-        onImageSelected: @escaping (UIImage, Date?) -> Void
+        onImageSelected: @escaping (UIImage, Date?) -> Void,
+        onDismiss: @escaping () -> Void
     ) -> GalleryView {
         let viewModel = makeGalleryViewModel()
         return GalleryView(
             viewModel: viewModel,
-            onImageSelected: onImageSelected
+            onImageSelected: onImageSelected,
+            onDismiss: onDismiss
         )
     }
 

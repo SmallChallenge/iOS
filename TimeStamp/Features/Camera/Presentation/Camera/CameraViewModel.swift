@@ -8,6 +8,8 @@
 import SwiftUI
 import Combine
 import AVFoundation
+import Photos
+import UIKit
 
 /// 카메라 화면의 비즈니스 로직을 관리하는 ViewModel
 @MainActor
@@ -64,15 +66,15 @@ final class CameraViewModel: ObservableObject {
 
     // MARK: - Lifecycle
 
-    /// 뷰가 나타날 때 카메라 시작
-    func onAppear() {
+    /// 뷰가 나타날 때 카메라 시작 (onAppear)
+    func checkAuthorization() {
         // 권한 상태 확인 (설정에서 돌아왔을 때 반영)
         // isAuthorized 변경은 init()의 sink에서 자동 처리됨
         cameraManager.checkAuthorization()
     }
 
-    /// 뷰가 사라질 때 카메라 중지
-    func onDisappear() {
+    /// 뷰가 사라질 때 카메라 중지 (onDisappear)
+    func stopSession() {
         cameraManager.stopSession()
     }
 
@@ -138,7 +140,11 @@ final class CameraViewModel: ObservableObject {
         }
     }
     
-    // MARK: -
+    // MARK: - 갤러리 최근사진 가져오기
+
+    
+    
+    // MARK: - 이전 선택한 템플릿 정보 가져오기
     
     @MainActor
     func loadLastSelectedTemplate(){

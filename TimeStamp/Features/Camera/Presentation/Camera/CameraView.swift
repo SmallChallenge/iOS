@@ -8,7 +8,6 @@
 import SwiftUI
 import AVFoundation
 
-
 /// 사진 촬영 화면(탭뷰)에서 카메라 화면
 struct CameraView: View {
     @StateObject private var viewModel: CameraViewModel
@@ -67,11 +66,11 @@ struct CameraView: View {
                 viewModel.loadLastSelectedTemplate()
             }
             .onAppear {
-                viewModel.onAppear()
+                viewModel.checkAuthorization()
                 viewModel.cameraManager.captureAspectRatio = aspectRatio
             }
             .onDisappear {
-                viewModel.onDisappear()
+                viewModel.stopSession()
             }
             .onChange(of: aspectRatio) { newValue in
                 viewModel.cameraManager.captureAspectRatio = newValue
