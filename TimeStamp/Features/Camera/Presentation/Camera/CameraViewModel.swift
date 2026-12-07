@@ -100,7 +100,7 @@ final class CameraViewModel: ObservableObject {
         }
     }
     
-    func checkPermissionAndReloadThumbnail() {
+    func refreshLatestPhotoThumbnail() {
         guard latestPhotoThumbnail == nil else { return }
         loadLatestPhotoThumbnail()
     }

@@ -151,23 +151,23 @@ struct CameraView: View {
                 }
             }
             // 사진선택(갤러리) 화면 띄우기
-            .sheet(isPresented: $showImagePicker, onDismiss: {
-                print(">>>>> 여긴 언제 오나")
-            }) {
-                diContainer.makeGalleryView(
-                    onImageSelected: { image, date in
-                        // 사진선택(갤러리)화면에서 사진 골라옴
-                        selectedImage = image
-                        capturedDate = date
-                        showImagePicker = false
-                        navigateToEditor = true
-                        viewModel.checkPermissionAndReloadThumbnail()
-                    }, onDismiss: {
-                        showImagePicker = false
-                        viewModel.checkPermissionAndReloadThumbnail()
-                    }
-                )
-            }
+            .sheet(
+                isPresented: $showImagePicker,
+                onDismiss: {
+                    viewModel.refreshLatestPhotoThumbnail()
+                }) {
+                    diContainer.makeGalleryView(
+                        onImageSelected: { image, date in
+                            // 사진선택(갤러리)화면에서 사진 골라옴
+                            selectedImage = image
+                            capturedDate = date
+                            showImagePicker = false
+                            navigateToEditor = true
+                        }, onDismiss: { // 뒤로가기 버튼으로 누름
+                            showImagePicker = false
+                        }
+                    )
+                }
         } //~ NavigationStack
         .onAppear {
             // 세로 방향으로 고정
