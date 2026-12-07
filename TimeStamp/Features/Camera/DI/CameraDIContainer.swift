@@ -42,9 +42,6 @@ final class CameraDIContainer: CameraDIContainerProtocol {
     
 
     // MARK: - Dependencies
-
-    // CameraTab과 Camera 기능은 현재 외부 의존성이 없음
-    // (CameraManager를 직접 생성)
     
     // save photo용
     private let localDataSource: LocalTimeStampLogDataSourceProtocol
@@ -66,9 +63,21 @@ final class CameraDIContainer: CameraDIContainerProtocol {
     }
 
     // MARK: - Camera Feature
-    
+
+    private func makeCameraHardwareManager() -> CameraHardwareManager {
+        return CameraHardwareManager()
+    }
+
+    private func makeCameraRepository() -> CameraRepository {
+        return CameraRepository(hardwareManager: makeCameraHardwareManager())
+    }
+
+    private func makeCameraUseCase() -> CameraUseCase {
+        return CameraUseCase(repository: makeCameraRepository())
+    }
+
     private func makeCameraViewModel() -> CameraViewModel {
-        return CameraViewModel(cameraManager: CameraManager())
+        return CameraViewModel(cameraUseCase: makeCameraUseCase())
     }
     
     // MARK: - Gallery Feature
@@ -180,9 +189,25 @@ final class CameraDIContainer: CameraDIContainerProtocol {
 // MARK: - Mock
 
 struct MockCameraDIContainer: CameraDIContainerProtocol {
+    private func makeCameraHardwareManager() -> CameraHardwareManager {
+        return CameraHardwareManager()
+    }
+
+    private func makeCameraRepository() -> CameraRepository {
+        return CameraRepository(hardwareManager: makeCameraHardwareManager())
+    }
+
+    private func makeCameraUseCase() -> CameraUseCase {
+        return CameraUseCase(repository: makeCameraRepository())
+    }
+
+    private func makeCameraViewModel() -> CameraViewModel {
+        return CameraViewModel(cameraUseCase: makeCameraUseCase())
+    }
+
     func makeCameraView(onDismiss: @escaping () -> Void) -> CameraView {
         CameraView(
-            makeViewModel: CameraViewModel(cameraManager: CameraManager()),
+            makeViewModel: makeCameraViewModel(),
             diContainer: self,
             onDismiss: {})
     }

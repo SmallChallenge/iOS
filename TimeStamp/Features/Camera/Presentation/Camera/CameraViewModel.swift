@@ -17,9 +17,14 @@ final class CameraViewModel: ObservableObject {
 
     // MARK: - Properties
 
-    /// 카메라 하드웨어 제어 매니저
-    let cameraManager: CameraManager
-    
+    /// 카메라 UseCase (Domain 계층)
+    private var cameraUseCase: CameraUseCase
+
+    /// 카메라 세션
+    var session: AVCaptureSession {
+        cameraUseCase.session
+    }
+
     // 미리보기 템플릿
     @Published var selectedTemplate: Template = Template.all[0]
 
@@ -29,31 +34,43 @@ final class CameraViewModel: ObservableObject {
     /// 카메라 권한이 없을 때 알림 표시
     @Published var showPermissionAlert = false
 
-    /// 플래시 모드 (View에서 접근용)
-    @Published var flashMode: FlashMode = .off
-
     /// 촬영 중인지 여부 (중복 촬영 방지)
     @Published var isCapturing: Bool = false
 
     // Combine 구독
     private var cancellables = Set<AnyCancellable>()
 
+    // MARK: - Accessors (UseCase의 상태를 직접 노출)
+
+    var flashMode: FlashMode {
+        cameraUseCase.flashMode
+    }
+
+    var displayZoom: CGFloat {
+        cameraUseCase.displayZoom
+    }
+
+    var lensOptions: [CGFloat] {
+        cameraUseCase.lensOptions
+    }
+
+    var isAuthorized: Bool {
+        cameraUseCase.isAuthorized
+    }
+
     // MARK: - Init
 
-    init(cameraManager: CameraManager) {
-        self.cameraManager = cameraManager
-        // CameraManager의 플래시 모드를 ViewModel과 동기화
-        cameraManager.$flashMode
-            .assign(to: &$flashMode)
+    init(cameraUseCase: CameraUseCase) {
+        self.cameraUseCase = cameraUseCase
 
-        // 카메라 권한 변경 감지 (onAppear에서 권한확인한것도 여기로 옴)
-        cameraManager.$isAuthorized
+        // 카메라 권한 변경 감지
+        cameraUseCase.objectWillChange
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] isAuthorized in
+            .sink { [weak self] in
                 guard let self = self else { return }
-                if isAuthorized {
+                if self.cameraUseCase.isAuthorized {
                     let isFront = UserDefaults.standard.bool(forKey: "isFrontCamera")
-                    self.cameraManager.startSession(isFront: isFront)
+                    self.cameraUseCase.startSession(isFront: isFront)
                 } else {
                     let status = AVCaptureDevice.authorizationStatus(for: .video)
                     if status == .denied || status == .restricted {
@@ -66,45 +83,37 @@ final class CameraViewModel: ObservableObject {
 
     // MARK: - Lifecycle
 
-    /// 뷰가 나타날 때 카메라 시작 (onAppear)
     func checkAuthorization() {
-        // 권한 상태 확인 (설정에서 돌아왔을 때 반영)
-        // isAuthorized 변경은 init()의 sink에서 자동 처리됨
-        cameraManager.checkAuthorization()
+        cameraUseCase.checkPermission()
     }
 
-    /// 뷰가 사라질 때 카메라 중지 (onDisappear)
     func stopSession() {
-        cameraManager.stopSession()
+        cameraUseCase.stopSession()
     }
 
     // MARK: - Camera Actions
 
-    /// 카메라 전환 (전면 ↔ 후면)
     func switchCamera() {
-        guard cameraManager.isAuthorized else {
+        guard cameraUseCase.isAuthorized else {
             showPermissionAlert = true
             return
         }
-        cameraManager.switchCamera()
-        UserDefaults.standard.set(cameraManager.isFrontCamera, forKey: "isFrontCamera")
+        cameraUseCase.switchCamera()
+        UserDefaults.standard.set(cameraUseCase.isFrontCamera, forKey: "isFrontCamera")
     }
 
-    /// 플래시 토글
     func toggleFlash() {
-        guard cameraManager.isAuthorized else {
+        guard cameraUseCase.isAuthorized else {
             showPermissionAlert = true
             return
         }
-        cameraManager.toggleFlash()
+        cameraUseCase.toggleFlash()
     }
 
-    /// 사진 촬영
     func capturePhoto() {
-        // 이미 촬영 중이면 무시
         guard !isCapturing else { return }
 
-        guard cameraManager.isAuthorized else {
+        guard cameraUseCase.isAuthorized else {
             showPermissionAlert = true
             return
         }
@@ -112,15 +121,13 @@ final class CameraViewModel: ObservableObject {
         isCapturing = true
 
         #if targetEnvironment(simulator)
-        // 시뮬레이터: Color.gray를 UIImage로 변환
         let dummyImage = createDummyImage()
         Task { @MainActor in
             self.capturedImage = dummyImage
             self.isCapturing = false
         }
         #else
-        // 실제 기기: 카메라로 촬영
-        cameraManager.capturePhoto { [weak self] image in
+        cameraUseCase.capturePhoto { [weak self] image in
             guard let self = self else { return }
             Task { @MainActor in
                 self.capturedImage = image
@@ -130,7 +137,14 @@ final class CameraViewModel: ObservableObject {
         #endif
     }
 
-    /// 시뮬레이터용 더미 이미지 생성 (회색 이미지)
+    func setDisplayZoom(_ display: CGFloat, animated: Bool = false) {
+        cameraUseCase.setDisplayZoom(display, animated: animated)
+    }
+
+    func setCaptureAspectRatio(_ ratio: CameraAspectRatio) {
+        cameraUseCase.captureAspectRatio = ratio
+    }
+
     private func createDummyImage() -> UIImage? {
         let size = CGSize(width: 1000, height: 1000)
         let renderer = UIGraphicsImageRenderer(size: size)
@@ -139,13 +153,7 @@ final class CameraViewModel: ObservableObject {
             context.fill(CGRect(origin: .zero, size: size))
         }
     }
-    
-    // MARK: - 갤러리 최근사진 가져오기
 
-    
-    
-    // MARK: - 이전 선택한 템플릿 정보 가져오기
-    
     @MainActor
     func loadLastSelectedTemplate(){
         Task {

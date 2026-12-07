@@ -82,10 +82,10 @@ struct CameraView: View {
                         // 카메라 프리뷰 더미
                         Color.gray
                             .aspectRatio(1, contentMode: .fit)
-                            
+
                         #else
                         // 카메라 프리뷰
-                        CameraScreen(camera: viewModel.cameraManager, aspectRatio:  $aspectRatio)
+                        CameraScreen(viewModel: viewModel, aspectRatio:  $aspectRatio)
                         #endif
 
                         // 오버레이 뷰 (타임스탬프, 로고) - 매분 정각에 자동 업데이트
@@ -107,13 +107,13 @@ struct CameraView: View {
                 }
                 .onAppear {
                     viewModel.checkAuthorization()
-                    viewModel.cameraManager.captureAspectRatio = aspectRatio
+                    viewModel.setCaptureAspectRatio(aspectRatio)
                 }
                 .onDisappear {
                     viewModel.stopSession()
                 }
                 .onChange(of: aspectRatio) { newValue in
-                    viewModel.cameraManager.captureAspectRatio = newValue
+                    viewModel.setCaptureAspectRatio(newValue)
                 }
                 .onChange(of: viewModel.capturedImage) { newImage in
                     // 사진 촬영됨, 수정화면으로 이동
