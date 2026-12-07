@@ -59,6 +59,7 @@ struct GalleryView: View {
                     if let url = URL(string: UIApplication.openSettingsURLString) {
                         UIApplication.shared.open(url)
                     }
+//                    onDismiss()
                 }
             } message: {
                 Text("앨범의 사진을 불러오려면 설정에서 사진 접근 권한을 허용해주세요.")

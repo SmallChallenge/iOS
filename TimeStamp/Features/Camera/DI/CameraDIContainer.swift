@@ -73,7 +73,10 @@ final class CameraDIContainer: CameraDIContainerProtocol {
     }
 
     private func makeCameraUseCase() -> CameraUseCase {
-        return CameraUseCase(repository: makeCameraRepository())
+        return CameraUseCase(
+            repository: makeCameraRepository(),
+            photoLibraryRepository: PhotoLibraryRepository()
+        )
     }
 
     private func makeCameraViewModel() -> CameraViewModel {
@@ -198,7 +201,10 @@ struct MockCameraDIContainer: CameraDIContainerProtocol {
     }
 
     private func makeCameraUseCase() -> CameraUseCase {
-        return CameraUseCase(repository: makeCameraRepository())
+        return CameraUseCase(
+            repository: makeCameraRepository(),
+            photoLibraryRepository: PhotoLibraryRepository()
+        )
     }
 
     private func makeCameraViewModel() -> CameraViewModel {

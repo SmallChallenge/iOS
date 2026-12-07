@@ -37,6 +37,9 @@ final class CameraViewModel: ObservableObject {
     /// 촬영 중인지 여부 (중복 촬영 방지)
     @Published var isCapturing: Bool = false
 
+    /// 갤러리의 가장 최근 이미지 썸네일
+    @Published var latestPhotoThumbnail: UIImage?
+
     // Combine 구독
     private var cancellables = Set<AnyCancellable>()
 
@@ -85,6 +88,21 @@ final class CameraViewModel: ObservableObject {
 
     func checkAuthorization() {
         cameraUseCase.checkPermission()
+        loadLatestPhotoThumbnail()
+    }
+
+    private func loadLatestPhotoThumbnail() {
+        Task {
+            let thumbnail = await cameraUseCase.fetchLatestPhotoThumbnail()
+            await MainActor.run {
+                self.latestPhotoThumbnail = thumbnail
+            }
+        }
+    }
+    
+    func checkPermissionAndReloadThumbnail() {
+        guard latestPhotoThumbnail == nil else { return }
+        loadLatestPhotoThumbnail()
     }
 
     func stopSession() {

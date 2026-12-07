@@ -6,6 +6,7 @@ import UIKit
 @MainActor
 final class CameraUseCase: CameraUseCaseProtocol, ObservableObject {
     private var repository: CameraRepository
+    private var photoLibraryRepository: PhotoLibraryRepository?
     private var cancellables = Set<AnyCancellable>()
 
     var session: AVCaptureSession {
@@ -37,8 +38,9 @@ final class CameraUseCase: CameraUseCaseProtocol, ObservableObject {
         set { repository.captureAspectRatio = newValue }
     }
 
-    init(repository: CameraRepository) {
+    init(repository: CameraRepository, photoLibraryRepository: PhotoLibraryRepository? = nil) {
         self.repository = repository
+        self.photoLibraryRepository = photoLibraryRepository
 
         repository.objectWillChange
             .receive(on: DispatchQueue.main)
@@ -74,5 +76,9 @@ final class CameraUseCase: CameraUseCaseProtocol, ObservableObject {
 
     func setDisplayZoom(_ display: CGFloat, animated: Bool) {
         repository.setDisplayZoom(display, animated: animated)
+    }
+
+    func fetchLatestPhotoThumbnail(thumbnailSize: CGSize = CGSize(width: 44, height: 44)) async -> UIImage? {
+        await photoLibraryRepository?.fetchLatestPhotoThumbnail(thumbnailSize: thumbnailSize)
     }
 }

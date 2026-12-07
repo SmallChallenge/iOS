@@ -19,5 +19,6 @@ protocol CameraUseCaseProtocol: ObservableObject {
     func toggleFlash()
     func capturePhoto(completion: @escaping (UIImage?) -> Void)
     func setDisplayZoom(_ display: CGFloat, animated: Bool)
+    func fetchLatestPhotoThumbnail(thumbnailSize: CGSize) async -> UIImage?
 }
 

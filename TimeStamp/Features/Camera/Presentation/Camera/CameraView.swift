@@ -151,7 +151,9 @@ struct CameraView: View {
                 }
             }
             // 사진선택(갤러리) 화면 띄우기
-            .sheet(isPresented: $showImagePicker) {
+            .sheet(isPresented: $showImagePicker, onDismiss: {
+                print(">>>>> 여긴 언제 오나")
+            }) {
                 diContainer.makeGalleryView(
                     onImageSelected: { image, date in
                         // 사진선택(갤러리)화면에서 사진 골라옴
@@ -159,8 +161,10 @@ struct CameraView: View {
                         capturedDate = date
                         showImagePicker = false
                         navigateToEditor = true
+                        viewModel.checkPermissionAndReloadThumbnail()
                     }, onDismiss: {
                         showImagePicker = false
+                        viewModel.checkPermissionAndReloadThumbnail()
                     }
                 )
             }
@@ -188,12 +192,21 @@ struct CameraView: View {
             Button {
                 showImagePicker = true
             } label: {
-                Image("placeholder")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 44, height: 44)
-                    .clipShape(Circle())
-                    .padding(10)
+                if let thumbnail = viewModel.latestPhotoThumbnail {
+                    Image(uiImage: thumbnail)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 44, height: 44)
+                        .clipShape(Circle())
+                        .padding(10)
+                } else {
+                    Image("placeholder")
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 44, height: 44)
+                        .clipShape(Circle())
+                        .padding(10)
+                }
             }
             
             // 촬영 버튼
