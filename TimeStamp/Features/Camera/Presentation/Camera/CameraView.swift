@@ -252,7 +252,10 @@ struct CameraView: View {
                     viewModel.setDisplayZoom(option, animated: true)
                     zoomAtGestureStart = option
                 } label: {
-                    Text(Zoomlabel(for: option) + (isSelected(zoom: option) ? "x" : ""))
+                    let text = isSelected(zoom: option)
+                    ? String(format: "%.1fx", viewModel.displayZoom)
+                    : Zoomlabel(for: option)
+                    Text(text)
                         .font(.pretendard(.extraBold),size: 12)
                         .foregroundStyle(isSelected(zoom: option) ? .neon300 : .gray50)
                         .frame(width: 40, height: 40)

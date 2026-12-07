@@ -35,12 +35,10 @@ struct CameraScreen: View {
                 }
                 .allowsHitTesting(false)
             }
-            .pinchZoom(
-                currentZoom: viewModel.displayZoom,
-                message: String(format: "%.1fx", viewModel.displayZoom)
-            ) { zoom in
+            .pinchZoom(currentZoom: viewModel.displayZoom) { zoom in
                 viewModel.setDisplayZoom(zoom)
             }
+
             .overlay(alignment: .trailing) {
                 Button {
                     aspectRatio.toggle()
