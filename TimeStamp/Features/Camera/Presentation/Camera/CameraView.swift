@@ -274,7 +274,9 @@ struct CameraView: View {
     }
 
     private func isSelected(zoom option: CGFloat) -> Bool {
-        abs(viewModel.displayZoom - option) < 0.05
+        let sortedOptions = viewModel.lensOptions.sorted()
+        let selectedOption = sortedOptions.last { $0 <= viewModel.displayZoom } ?? sortedOptions.first!
+        return option == selectedOption
     }
 
     /// 플래시 모드에 따른 아이콘
