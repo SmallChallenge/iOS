@@ -99,10 +99,12 @@ struct CameraView: View {
                         .animation(.easeInOut(duration: 0.2), value: aspectRatio)
                     }
                     
-                    // 컨트롤러: 카메라전환, 촬영버튼, 플래시
                     Spacer()
                     zoomButtons
+                    Spacer()
+                    // 컨트롤러: 카메라전환, 촬영버튼, 플래시
                     controller
+                    Spacer()
                     Spacer()
                     
                 } // ~ 카메라화면 (VStack)
