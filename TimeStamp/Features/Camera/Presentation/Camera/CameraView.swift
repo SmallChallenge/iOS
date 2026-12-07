@@ -31,6 +31,9 @@ struct CameraView: View {
     // 촬영 카메라 비율
     @AppStorage("cameraAspectRatio") private var aspectRatio: CameraAspectRatio = .threeFour
     
+    // 줌 값
+    @State private var zoomAtGestureStart: CGFloat = 1.0
+    
     /// 첫 진입인지 확인 (앰플리튜드 용)
     @State private var isFirstAppear: Bool = true
 
@@ -98,6 +101,7 @@ struct CameraView: View {
                     
                     // 컨트롤러: 카메라전환, 촬영버튼, 플래시
                     Spacer()
+                    zoomButtons
                     controller
                     Spacer()
                     
@@ -239,6 +243,38 @@ struct CameraView: View {
                 .padding(10)
             }
         }
+    }
+    
+    private var zoomButtons: some View {
+        HStack(spacing: 12) {
+            ForEach(viewModel.lensOptions, id: \.self) { option in
+                Button {
+                    viewModel.setDisplayZoom(option, animated: true)
+                    zoomAtGestureStart = option
+                } label: {
+                    Text(Zoomlabel(for: option) + (isSelected(zoom: option) ? "x" : ""))
+                        .font(.pretendard(.extraBold),size: 12)
+                        .foregroundStyle(isSelected(zoom: option) ? .neon300 : .gray50)
+                        .frame(width: 40, height: 40)
+                        .background(
+                            Circle()
+                                .fill(isSelected(zoom: option) ? .gray700 : .clear)
+                            
+                        )
+                }
+            }
+        }
+        .padding(.bottom, 10)
+    }
+
+    private func Zoomlabel(for value: CGFloat) -> String {
+        value == value.rounded()
+            ? "\(Int(value))"
+            : String(format: "%.1f", value).replacingOccurrences(of: "0.", with: ".")
+    }
+
+    private func isSelected(zoom option: CGFloat) -> Bool {
+        abs(viewModel.displayZoom - option) < 0.05
     }
 
     /// 플래시 모드에 따른 아이콘

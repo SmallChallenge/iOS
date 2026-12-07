@@ -13,8 +13,7 @@ struct CameraScreen: View {
     @ObservedObject private var viewModel: CameraViewModel
     @Binding private var aspectRatio: CameraAspectRatio
 
-    @State private var zoomAtGestureStart: CGFloat = 1.0
-
+    
     init(viewModel: CameraViewModel, aspectRatio: Binding<CameraAspectRatio>) {
         self.viewModel = viewModel
         self._aspectRatio = aspectRatio
@@ -42,9 +41,6 @@ struct CameraScreen: View {
             ) { zoom in
                 viewModel.setDisplayZoom(zoom)
             }
-            .overlay(alignment: .bottom, content: {
-                zoomButtons
-            })
             .overlay(alignment: .trailing) {
                 Button {
                     aspectRatio.toggle()
@@ -69,31 +65,5 @@ struct CameraScreen: View {
                     .padding(.trailing, 8)
                 }
             }
-    }
-
-    private var zoomButtons: some View {
-        HStack(spacing: 12) {
-            ForEach(viewModel.lensOptions, id: \.self) { option in
-                Button {
-                    viewModel.setDisplayZoom(option, animated: true)
-                    zoomAtGestureStart = option
-                } label: {
-                    Text(Zoomlabel(for: option))
-                        .font(.Caption)
-                        .foregroundStyle(isSelected(zoom: option) ? .yellow : .white)
-                        .frame(width: 40, height: 40)
-                        .background(.black.opacity(0.5), in: Circle())
-                }
-            }
-        }
-        .padding(.bottom, 10)
-    }
-
-    private func Zoomlabel(for value: CGFloat) -> String {
-        value == value.rounded() ? "\(Int(value))x" : String(format: "%.1fx", value)
-    }
-
-    private func isSelected(zoom option: CGFloat) -> Bool {
-        abs(viewModel.displayZoom - option) < 0.05
     }
 }
