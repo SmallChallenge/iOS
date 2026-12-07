@@ -207,7 +207,11 @@ extension AmplitudeManager {
     ///   - templateId: minimal_001
     ///   - templateCategory: 템플릿 스타일 (minimal | accent | fun | pixel)
     ///   - isTemplateFavorite: 템플릿 즐겨찾기 여부
-    func trackCompletePhotoSave(category: String, visibility: String, templateId: String, templateCategory: String, isTemplateFavorite: Bool){
+    ///   - isSquare: 사진이 정사각형인지 여부
+    func trackCompletePhotoSave(category: String, visibility: String, templateId: String, templateCategory: String, isTemplateFavorite: Bool, isSquare: Bool){
+        
+        // 카메라 비율 ( ratio_1_1 | ratio_3_4 )
+        let aspectRatio = isSquare ? "ratio_1_1" : "ratio_3_4"
         eventTrack(.photoSaveCompleted, eventProperties: [
             "category" : category,
             "save_scope": visibility,
@@ -215,7 +219,8 @@ extension AmplitudeManager {
             "template_category": templateCategory,
             "template_type" : "default",
             "template_is_paid" : false,
-            "template_is_favorate" : isTemplateFavorite,
+            "template_is_favorite" : isTemplateFavorite,
+            "aspect_ratio" : aspectRatio
         ])
     }
     
@@ -238,7 +243,7 @@ extension AmplitudeManager {
             "template_category" : templateCategory,
             "template_type" : "default",
             "template_is_paid" : false,
-            "template_is_favorate" : isTemplateFavorite,
+            "template_is_favorite" : isTemplateFavorite,
         ])
     }
     

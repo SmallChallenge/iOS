@@ -101,8 +101,11 @@ final class PhotoSaveViewModel: ObservableObject, MessageDisplayable {
             Task {
                 await savePhotoToServer(image: image, category: category, visibility: visibility)
                 
+                // 정사각형인지
+                let isSquare = (image.size.width / image.size.height >= 1) ? true : false
+                
                 /// 사진 저장 이벤트 추적
-                trackPhotoSave(category: category, visibility: visibility)
+                trackPhotoSave(category: category, visibility: visibility, isSquare: isSquare)
             }
         } else {
             // 로그아웃 상태면 로컬에 저장
@@ -110,8 +113,12 @@ final class PhotoSaveViewModel: ObservableObject, MessageDisplayable {
         }
     }
     
-    // 사진 저장 이벤트 추적
-    private func trackPhotoSave(category: CategoryViewData, visibility: VisibilityViewData) {
+    /// 사진 저장 이벤트 추적
+    /// - Parameters:
+    ///   - category: 카테고리
+    ///   - visibility: 공개여부
+    ///   - isSquare: 정사각형 비율인지 (1:1비율인지) 여부
+    private func trackPhotoSave(category: CategoryViewData, visibility: VisibilityViewData, isSquare: Bool) {
         let categoryEntity = CategoryMapper().toEntity(from: category)
         let visibilityEntity = VisibilityTypeMapper().toEntity(from: visibility)
         let isFavorite = favoriteTemplateIds.contains(selectedTamplateId)
@@ -122,7 +129,8 @@ final class PhotoSaveViewModel: ObservableObject, MessageDisplayable {
             visibility: visibilityEntity.rawValue.lowercased(),
             templateId: selectedTamplateId,
             templateCategory: selectedTemplateStyle,
-            isTemplateFavorite: isFavorite
+            isTemplateFavorite: isFavorite,
+            isSquare: isSquare
         )
         
         if visibility == .publicVisible {
