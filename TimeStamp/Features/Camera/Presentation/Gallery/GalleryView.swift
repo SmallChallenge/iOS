@@ -126,5 +126,5 @@ struct GalleryView: View {
 
 
 #Preview {
-    MockCameraDIContainer().makeCameraTabView(onDismiss: {})
+    MockCameraDIContainer().makeCameraView(onDismiss: {})
 }

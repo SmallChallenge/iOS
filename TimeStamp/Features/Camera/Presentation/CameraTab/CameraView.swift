@@ -1,5 +1,5 @@
 //
-//  CameraTabView.swift
+//  CameraView.swift
 //  TimeStamp
 //
 //  Created by 임주희 on 12/14/25.
@@ -9,7 +9,7 @@ import SwiftUI
 import AVFoundation
 
 /// 카메라 화면
-struct CameraTabView: View {
+struct CameraView: View {
     @StateObject private var viewModel: CameraViewModel
     let diContainer: CameraDIContainerProtocol
     /// 뒤로가기 액션 클로저
@@ -45,15 +45,6 @@ struct CameraTabView: View {
         _viewModel = StateObject(wrappedValue: makeViewModel())
         self.diContainer = diContainer
         self.onDismiss = onDismiss
-    }
-    
-
-    // 카메라 탭
-    @State var selectedTab: CameraViewTab = .camera
-    enum CameraViewTab: String, CaseIterable, Identifiable {
-        case gallery = "갤러리"
-        case camera = "카메라"
-        var id: String { self.rawValue }
     }
     
     // MARK: - body

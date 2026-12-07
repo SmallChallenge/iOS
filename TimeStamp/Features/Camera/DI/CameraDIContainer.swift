@@ -10,7 +10,7 @@ import UIKit
 import Alamofire
 
 protocol CameraDIContainerProtocol {
-    func makeCameraTabView(onDismiss: @escaping () -> Void) -> CameraTabView
+    func makeCameraView(onDismiss: @escaping () -> Void) -> CameraView
     
     // 갤러리 (사진선택화면)
     func makeGalleryView(
@@ -57,8 +57,8 @@ final class CameraDIContainer: CameraDIContainerProtocol {
     
     // MARK: - CameraTab Feature
 
-    func makeCameraTabView(onDismiss: @escaping () -> Void) -> CameraTabView {
-        return CameraTabView(
+    func makeCameraView(onDismiss: @escaping () -> Void) -> CameraView {
+        return CameraView(
             makeViewModel: self.makeCameraViewModel(),
             diContainer: self,
             onDismiss: onDismiss
@@ -66,21 +66,11 @@ final class CameraDIContainer: CameraDIContainerProtocol {
     }
 
     // MARK: - Camera Feature
-
     
     private func makeCameraViewModel() -> CameraViewModel {
         return CameraViewModel(cameraManager: CameraManager())
     }
     
-//    func makeCameraView(
-//        onCaptured: @escaping (UIImage) -> Void
-//    ) -> CameraView {
-//        return CameraView(
-//            makeViewModel: self.makeCameraViewModel(),
-//            onCaptured: onCaptured
-//        )
-//    }
-
     // MARK: - Gallery Feature
 
     private func makePhotoLibraryRepository() -> PhotoLibraryRepositoryProtocol {
@@ -190,8 +180,8 @@ final class CameraDIContainer: CameraDIContainerProtocol {
 // MARK: - Mock
 
 struct MockCameraDIContainer: CameraDIContainerProtocol {
-    func makeCameraTabView(onDismiss: @escaping () -> Void) -> CameraTabView {
-        CameraTabView(
+    func makeCameraView(onDismiss: @escaping () -> Void) -> CameraView {
+        CameraView(
             makeViewModel: CameraViewModel(cameraManager: CameraManager()),
             diContainer: self,
             onDismiss: {})
