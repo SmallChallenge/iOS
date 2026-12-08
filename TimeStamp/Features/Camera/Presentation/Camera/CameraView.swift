@@ -198,20 +198,26 @@ struct CameraView: View {
             Button {
                 showImagePicker = true
             } label: {
-                if let thumbnail = viewModel.latestPhotoThumbnail {
-                    Image(uiImage: thumbnail)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: 44, height: 44)
-                        .clipShape(Circle())
-                        .padding(10)
-                } else {
-                    Image("placeholder")
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: 44, height: 44)
-                        .clipShape(Circle())
-                        .padding(10)
+                Group {
+                    if let thumbnail = viewModel.latestPhotoThumbnail {
+                        Image(uiImage: thumbnail)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: 44, height: 44)
+                            .clipShape(Circle())
+                    } else {
+                        ZStack (alignment: .center){
+                            Circle()
+                                .fill(Color(.gray700))
+                                .frame(width: 44, height: 44)
+                            
+                            Image("IconPic")
+                                .resizable()
+                                .renderingMode(.template)
+                                .foregroundStyle(Color.gray300)
+                                .frame(width: 24, height: 24)
+                        }
+                    }
                 }
             }
             
@@ -242,7 +248,6 @@ struct CameraView: View {
                         .foregroundStyle(Color.gray300)
                         .frame(width: 24, height: 24)
                 }
-                .padding(10)
             }
         }
     }
