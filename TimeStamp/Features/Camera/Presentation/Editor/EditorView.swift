@@ -237,7 +237,8 @@ struct EditorView: View {
             
             Toggle("Logo", isOn: $viewModel.isOnLogo)
                 .labelsHidden()
-                .fixedSize()
+                .scaleEffect(0.75)
+                .frame(width: 40)
                 .allowsHitTesting(false)
                 .overlay {
                     Color.clear
