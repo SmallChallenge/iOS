@@ -326,9 +326,9 @@ extension CameraHardwareManager: AVCaptureVideoDataOutputSampleBufferDelegate {
         // 선택한 비율로 중앙 크롭
         let croppedCGImage = crop(cgImage, toRatio: captureAspectRatio.value)
 
-
-        // 이미지 방향 조정
-        let image = UIImage(cgImage: croppedCGImage, scale: 1.0, orientation: getImageOrientation())
+        // 이미지를 정규화 (항상 올바른 방향으로 저장)
+        let image = UIImage(cgImage: croppedCGImage, scale: 1.0, orientation: .up)
+            .normalizedImage(isMirrored: isFrontCamera) ?? UIImage(cgImage: croppedCGImage, scale: 1.0, orientation: .up)
 
         // 플래시 끄기
         if let device = currentDevice, device.hasTorch {
@@ -348,14 +348,6 @@ extension CameraHardwareManager: AVCaptureVideoDataOutputSampleBufferDelegate {
         photoCaptureCompletion = nil
     }
 
-    /// 현재 카메라 위치에 따른 이미지 방향 반환
-    private func getImageOrientation() -> UIImage.Orientation {
-        if isFrontCamera {
-            return .upMirrored
-        } else {
-            return .up
-        }
-    }
 
     /// 이미지를 가로/세로 비율에 맞게 중앙 크롭
     private func crop(_ image: CGImage, toRatio ratio: CGFloat) -> CGImage {
@@ -373,5 +365,27 @@ extension CameraHardwareManager: AVCaptureVideoDataOutputSampleBufferDelegate {
             rect = CGRect(x: 0, y: (h - newH) / 2, width: w, height: newH)
         }
         return image.cropping(to: rect.integral) ?? image
+    }
+}
+
+// MARK: - UIImage Extension
+
+extension UIImage {
+    /// 이미지를 정규화하여 항상 올바른 방향으로 반환 (기기별 차이 제거)
+    func normalizedImage(isMirrored: Bool = false) -> UIImage? {
+        guard let cgImage = self.cgImage else { return nil }
+
+        let size = self.size
+        let renderer = UIGraphicsImageRenderer(size: size)
+
+        return renderer.image { context in
+            if isMirrored {
+                // 전면 카메라: 좌우 반전
+                context.cgContext.translateBy(x: size.width, y: 0)
+                context.cgContext.scaleBy(x: -1, y: 1)
+            }
+
+            self.draw(at: .zero)
+        }
     }
 }
