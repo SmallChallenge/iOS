@@ -18,8 +18,7 @@ struct BackButton: View {
                 .foregroundStyle(.gray50)
                 .padding([.vertical, .leading],10)
                 .padding(.trailing, 20)
-                
-                
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
