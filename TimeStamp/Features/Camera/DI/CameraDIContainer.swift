@@ -10,16 +10,12 @@ import UIKit
 import Alamofire
 
 protocol CameraDIContainerProtocol {
-    func makeCameraTabView(onDismiss: @escaping () -> Void) -> CameraTabView
+    func makeCameraView(onDismiss: @escaping () -> Void) -> CameraView
     
-    // 카메라 화면
-    func makeCameraView(
-        onCaptured: @escaping (UIImage) -> Void
-    ) -> CameraView
-    
-    // 갤러리
+    // 갤러리 (사진선택화면)
     func makeGalleryView(
-        onImageSelected: @escaping (UIImage, Date?) -> Void
+        onImageSelected: @escaping (UIImage, Date?) -> Void,
+        onDismiss: @escaping () -> Void
     ) -> GalleryView
     
     // 사진 수정
@@ -46,9 +42,6 @@ final class CameraDIContainer: CameraDIContainerProtocol {
     
 
     // MARK: - Dependencies
-
-    // CameraTab과 Camera 기능은 현재 외부 의존성이 없음
-    // (CameraManager를 직접 생성)
     
     // save photo용
     private let localDataSource: LocalTimeStampLogDataSourceProtocol
@@ -61,8 +54,9 @@ final class CameraDIContainer: CameraDIContainerProtocol {
     
     // MARK: - CameraTab Feature
 
-    func makeCameraTabView(onDismiss: @escaping () -> Void) -> CameraTabView {
-        return CameraTabView(
+    func makeCameraView(onDismiss: @escaping () -> Void) -> CameraView {
+        return CameraView(
+            makeViewModel: self.makeCameraViewModel(),
             diContainer: self,
             onDismiss: onDismiss
         )
@@ -70,20 +64,25 @@ final class CameraDIContainer: CameraDIContainerProtocol {
 
     // MARK: - Camera Feature
 
-    
-    private func makeCameraViewModel() -> CameraViewModel {
-        return CameraViewModel(cameraManager: CameraManager())
+    private func makeCameraHardwareManager() -> CameraHardwareManager {
+        return CameraHardwareManager()
     }
-    
-    func makeCameraView(
-        onCaptured: @escaping (UIImage) -> Void
-    ) -> CameraView {
-        return CameraView(
-            makeViewModel: self.makeCameraViewModel(),
-            onCaptured: onCaptured
+
+    private func makeCameraRepository() -> CameraRepository {
+        return CameraRepository(hardwareManager: makeCameraHardwareManager())
+    }
+
+    private func makeCameraUseCase() -> CameraUseCase {
+        return CameraUseCase(
+            repository: makeCameraRepository(),
+            photoLibraryRepository: PhotoLibraryRepository()
         )
     }
 
+    private func makeCameraViewModel() -> CameraViewModel {
+        return CameraViewModel(cameraUseCase: makeCameraUseCase())
+    }
+    
     // MARK: - Gallery Feature
 
     private func makePhotoLibraryRepository() -> PhotoLibraryRepositoryProtocol {
@@ -99,12 +98,14 @@ final class CameraDIContainer: CameraDIContainerProtocol {
     }
 
     func makeGalleryView(
-        onImageSelected: @escaping (UIImage, Date?) -> Void
+        onImageSelected: @escaping (UIImage, Date?) -> Void,
+        onDismiss: @escaping () -> Void
     ) -> GalleryView {
         let viewModel = makeGalleryViewModel()
         return GalleryView(
             viewModel: viewModel,
-            onImageSelected: onImageSelected
+            onImageSelected: onImageSelected,
+            onDismiss: onDismiss
         )
     }
 
@@ -191,17 +192,30 @@ final class CameraDIContainer: CameraDIContainerProtocol {
 // MARK: - Mock
 
 struct MockCameraDIContainer: CameraDIContainerProtocol {
-    func makeCameraTabView(onDismiss: @escaping () -> Void) -> CameraTabView {
-        CameraTabView(diContainer: self, onDismiss: {})
+    private func makeCameraHardwareManager() -> CameraHardwareManager {
+        return CameraHardwareManager()
     }
 
-    func makeCameraView(
-        onCaptured: @escaping (UIImage) -> Void
-    ) -> CameraView {
-        return CameraView(
-            makeViewModel: CameraViewModel(cameraManager: CameraManager()),
-            onCaptured: onCaptured
+    private func makeCameraRepository() -> CameraRepository {
+        return CameraRepository(hardwareManager: makeCameraHardwareManager())
+    }
+
+    private func makeCameraUseCase() -> CameraUseCase {
+        return CameraUseCase(
+            repository: makeCameraRepository(),
+            photoLibraryRepository: PhotoLibraryRepository()
         )
+    }
+
+    private func makeCameraViewModel() -> CameraViewModel {
+        return CameraViewModel(cameraUseCase: makeCameraUseCase())
+    }
+
+    func makeCameraView(onDismiss: @escaping () -> Void) -> CameraView {
+        CameraView(
+            makeViewModel: makeCameraViewModel(),
+            diContainer: self,
+            onDismiss: {})
     }
 
     private func makePhotoLibraryRepository() -> PhotoLibraryRepositoryProtocol {
@@ -217,12 +231,14 @@ struct MockCameraDIContainer: CameraDIContainerProtocol {
     }
 
     func makeGalleryView(
-        onImageSelected: @escaping (UIImage, Date?) -> Void
+        onImageSelected: @escaping (UIImage, Date?) -> Void,
+        onDismiss: @escaping () -> Void
     ) -> GalleryView {
         let viewModel = makeGalleryViewModel()
         return GalleryView(
             viewModel: viewModel,
-            onImageSelected: onImageSelected
+            onImageSelected: onImageSelected,
+            onDismiss: onDismiss
         )
     }
 

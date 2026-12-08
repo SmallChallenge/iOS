@@ -9,9 +9,12 @@ import SwiftUI
 import Photos
 import Combine
 
+/// 사진선택 (갤러리) 화면
 struct GalleryView: View {
     @StateObject var viewModel: GalleryViewModel
     let onImageSelected: (UIImage, Date?) -> Void
+    /// 뒤로가기 액션 클로저
+    let onDismiss: () -> Void
 
     // 그리드 레이아웃 설정
     private let columns = [
@@ -21,39 +24,52 @@ struct GalleryView: View {
     ]
 
     var body: some View {
-        ZStack {
-            
-            if let photos = viewModel.photos {
-                if photos.isEmpty {
-                    emptyView
+        NavigationStack {
+            VStack {
+                
+                // 헤더
+                HeaderView(title: "갤러리", trailingView: {
+                    CloseButton {
+                        onDismiss()
+                    }
+                })
+                           
+                if let photos = viewModel.photos {
+                    if photos.isEmpty {
+                        emptyView
+                    } else {
+                        photoGrid
+                    }
                 } else {
-                    photoGrid
+                    Spacer()
                 }
-            } else {
-                Spacer()
-            }
-        }
-        .loading(viewModel.isLoading)
-        .onAppear {
-            Task {
-                await viewModel.checkAndRequestPermission()
-            }
-        }
-        .alert("사진 접근 권한 필요", isPresented: $viewModel.showPermissionAlert) {
-            Button("확인", role: .cancel) { }
-            Button("설정으로 이동") {
-                if let url = URL(string: UIApplication.openSettingsURLString) {
-                    UIApplication.shared.open(url)
+            } // ~VStack
+            .mainBackgourndColor()
+            .navigationBarHidden(true)
+            .toolbar(.hidden, for: .navigationBar)
+            .loading(viewModel.isLoading)
+            .onAppear {
+                Task {
+                    await viewModel.checkAndRequestPermission()
                 }
             }
-        } message: {
-            Text("앨범의 사진을 불러오려면 설정에서 사진 접근 권한을 허용해주세요.")
-        }
-        .onChange(of: viewModel.selectedImage) { image in
-            if let image = image {
-                onImageSelected(image, viewModel.selectedImageDate)
+            .alert("사진 접근 권한 필요", isPresented: $viewModel.showPermissionAlert) {
+                Button("확인", role: .cancel) { }
+                Button("설정으로 이동") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(url)
+                    }
+//                    onDismiss()
+                }
+            } message: {
+                Text("앨범의 사진을 불러오려면 설정에서 사진 접근 권한을 허용해주세요.")
             }
-        }
+            .onChange(of: viewModel.selectedImage) { image in
+                if let image = image {
+                    onImageSelected(image, viewModel.selectedImageDate)
+                }
+            }
+        } //~ NavigationStack
     }
 
     // MARK: - Empty View
@@ -111,5 +127,5 @@ struct GalleryView: View {
 
 
 #Preview {
-    MockCameraDIContainer().makeCameraTabView(onDismiss: {})
+    MockCameraDIContainer().makeCameraView(onDismiss: {})
 }
