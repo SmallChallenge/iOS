@@ -57,4 +57,17 @@ final class PhotoLibraryRepository: PhotoLibraryRepositoryProtocol {
             }
         }
     }
+
+    func fetchLatestPhotoThumbnail(thumbnailSize: CGSize = CGSize(width: 44, height: 44)) async -> UIImage? {
+        guard checkAuthorizationStatus() == .authorized else { return nil }
+
+        let fetchOptions = PHFetchOptions()
+        fetchOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
+        fetchOptions.fetchLimit = 1
+
+        let fetchResult = PHAsset.fetchAssets(with: .image, options: fetchOptions)
+        guard let latestAsset = fetchResult.firstObject else { return nil }
+
+        return await loadImage(from: latestAsset, targetSize: thumbnailSize)
+    }
 }

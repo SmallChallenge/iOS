@@ -103,8 +103,8 @@ final class AppDIContainer {
         return CameraDIContainer(session: session, localDataSource: localTimeStampLogDataSource)
     }()
 
-    func makeCameraTapView(onDismiss: @escaping () -> Void) -> CameraTabView {
-        return cameraTabDIContainer.makeCameraTabView(onDismiss: onDismiss)
+    func makeCameraTapView(onDismiss: @escaping () -> Void) -> CameraView {
+        return cameraTabDIContainer.makeCameraView(onDismiss: onDismiss)
     }
 
     // PhotoSave Repository (다른 곳에서도 사용 가능하도록 공개)

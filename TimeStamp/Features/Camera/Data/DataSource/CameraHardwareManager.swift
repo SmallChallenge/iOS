@@ -1,5 +1,5 @@
 //
-//  CameraManager.swift
+//  CameraHardwareManager.swift
 //  TimeStamp
 //
 //  Created by 임주희 on 12/18/25.
@@ -11,9 +11,11 @@ import Combine
 import AVFAudio
 
 
-/// 카메라 하드웨어를 제어하는 매니저
+
+
+/// 카메라 하드웨어를 제어하는 DataSource
 /// - AVCaptureSession을 관리하고 촬영, 카메라 전환, 플래시 제어 기능 제공
-final class CameraManager: NSObject, ObservableObject {
+final class CameraHardwareManager: NSObject, ObservableObject {
 
     // MARK: - Properties
 
@@ -35,7 +37,7 @@ final class CameraManager: NSObject, ObservableObject {
 
     /// 촬영 완료 시 호출될 클로저
     private var photoCaptureCompletion: ((UIImage?) -> Void)?
-    
+
 
     // MARK: - Camera State
 
@@ -47,11 +49,11 @@ final class CameraManager: NSObject, ObservableObject {
 
     /// 카메라 권한 승인 여부
     @Published var isAuthorized = false
-    
+
     /// 촬영 시 적용할 비율 (화면의 선택값과 동기화)
     var captureAspectRatio: CameraAspectRatio = .threeFour
 
-    
+
     // MARK: - Zoom State
 
     /// 표시용 줌 배율 (0.5x, 1x, 2x ...)
@@ -68,15 +70,14 @@ final class CameraManager: NSObject, ObservableObject {
 
     override init() {
         super.init()
-        //checkAuthorization()
     }
-    
+
     deinit {
         session.stopRunning()
     }
 
     /// 카메라 권한 확인 및 요청
-    func checkAuthorization() {
+    func checkPermission() {
         let status = AVCaptureDevice.authorizationStatus(for: .video)
 
         switch status {
@@ -108,7 +109,7 @@ final class CameraManager: NSObject, ObservableObject {
             session.addOutput(videoOutput)
             videoOutput.alwaysDiscardsLateVideoFrames = true
             videoOutput.setSampleBufferDelegate(self, queue: videoOutputQueue)
-            
+
             // 비디오 방향 설정
             if let connection = videoOutput.connection(with: .video) {
                 if #available(iOS 17.0, *) {
@@ -160,7 +161,7 @@ final class CameraManager: NSObject, ObservableObject {
     /// 카메라 세션 시작
     func startSession(isFront: Bool) {
         isFrontCamera = isFront
-        
+
         sessionQueue.async { [weak self] in
             guard let self, !self.session.isRunning else { return }
 
@@ -172,7 +173,7 @@ final class CameraManager: NSObject, ObservableObject {
             self.session.startRunning()
         }
     }
-    
+
     /// 카메라 세션 중지
     func stopSession() {
         sessionQueue.async { [weak self] in
@@ -180,7 +181,7 @@ final class CameraManager: NSObject, ObservableObject {
             self.session.stopRunning()
         }
     }
-    
+
     /// 카메라 전환 (전면 ↔ 후면)
     func switchCamera() {
         session.beginConfiguration()
@@ -238,7 +239,7 @@ final class CameraManager: NSObject, ObservableObject {
             }
         }
     }
-    
+
     // MARK: - Zoom
 
     private func setupZoomInfo(for device: AVCaptureDevice) {
@@ -295,7 +296,7 @@ final class CameraManager: NSObject, ObservableObject {
 
 // MARK: - AVCaptureVideoDataOutputSampleBufferDelegate
 
-extension CameraManager: AVCaptureVideoDataOutputSampleBufferDelegate {
+extension CameraHardwareManager: AVCaptureVideoDataOutputSampleBufferDelegate {
 
     /// 비디오 프레임 수신 시 호출 (무음 촬영)
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
@@ -321,13 +322,13 @@ extension CameraManager: AVCaptureVideoDataOutputSampleBufferDelegate {
             photoCaptureCompletion = nil
             return
         }
-        
+
         // 선택한 비율로 중앙 크롭
         let croppedCGImage = crop(cgImage, toRatio: captureAspectRatio.value)
 
-
-        // 이미지 방향 조정
-        let image = UIImage(cgImage: croppedCGImage, scale: 1.0, orientation: getImageOrientation())
+        // 이미지를 정규화 (항상 올바른 방향으로 저장)
+        let image = UIImage(cgImage: croppedCGImage, scale: 1.0, orientation: .up)
+            .normalizedImage(isMirrored: isFrontCamera) ?? UIImage(cgImage: croppedCGImage, scale: 1.0, orientation: .up)
 
         // 플래시 끄기
         if let device = currentDevice, device.hasTorch {
@@ -347,15 +348,7 @@ extension CameraManager: AVCaptureVideoDataOutputSampleBufferDelegate {
         photoCaptureCompletion = nil
     }
 
-    /// 현재 카메라 위치에 따른 이미지 방향 반환
-    private func getImageOrientation() -> UIImage.Orientation {
-        if isFrontCamera {
-            return .upMirrored
-        } else {
-            return .up
-        }
-    }
-    
+
     /// 이미지를 가로/세로 비율에 맞게 중앙 크롭
     private func crop(_ image: CGImage, toRatio ratio: CGFloat) -> CGImage {
         let w = CGFloat(image.width)
@@ -375,35 +368,24 @@ extension CameraManager: AVCaptureVideoDataOutputSampleBufferDelegate {
     }
 }
 
+// MARK: - UIImage Extension
 
-/// 플래시 모드 3단계
-enum FlashMode: CaseIterable {
-    case off        // 플래시 끔
-    case auto       // 자동 플래시 (어두울 때만)
-    case on         // 항상 켜짐
+extension UIImage {
+    /// 이미지를 정규화하여 항상 올바른 방향으로 반환 (기기별 차이 제거)
+    func normalizedImage(isMirrored: Bool = false) -> UIImage? {
+        guard let cgImage = self.cgImage else { return nil }
 
-    /// 다음 모드로 순환
-    mutating func next() {
-        switch self {
-        case .off:
-            self = .auto
-        case .auto:
-            self = .on
-        case .on:
-            self = .off
-        }
-    }
+        let size = self.size
+        let renderer = UIGraphicsImageRenderer(size: size)
 
-    /// AVCaptureDevice.FlashMode로 변환
-    var avFlashMode: AVCaptureDevice.FlashMode {
-        switch self {
-        case .off:
-            return .off
-        case .auto:
-            return .auto
-        case .on:
-            return .on
+        return renderer.image { context in
+            if isMirrored {
+                // 전면 카메라: 좌우 반전
+                context.cgContext.translateBy(x: size.width, y: 0)
+                context.cgContext.scaleBy(x: -1, y: 1)
+            }
+
+            self.draw(at: .zero)
         }
     }
 }
-
