@@ -46,6 +46,9 @@ extension Date {
         /// "MMMM do yyyy"
         case mmmmdoyyyy = "MMMM do yyyy"
         
+        /// "MMM d HH:mm" jun 1 12:11 (24시간)
+        case MMM_d_HH_mm = "MMM d HH:mm"
+        
         /// "E, d MMM"
         case edmmm = "E, d MMM"
         
@@ -78,6 +81,8 @@ extension Date {
         
         /// h:mm a
         case time_h_mm_a = "h:mm a"
+        
+        case yyyy = "yyyy"
         
         
         // 년 월 일

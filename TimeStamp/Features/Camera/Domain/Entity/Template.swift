@@ -14,6 +14,7 @@ enum TemplateStyle: String, CaseIterable {
     case accent
     case fun
     case fixel
+    case event_new_year
 }
 
 
@@ -323,5 +324,17 @@ extension Template {
             viewBuilder: { date, hasLogo in
                 AnyView(Digital8Template(displayDate: date, hasLogo: hasLogo))
             }),
+   
+    
+        // MARK: - Event Templates
+        
+        Template(
+            style: .event_new_year,
+            templateId: "newyear_001",
+            name: "NewYear1Template",
+            viewBuilder: { date, hasLogo in
+                AnyView(NewYear1Template(displayDate: date, hasLogo: hasLogo))
+            }),
+        
     ]
 }

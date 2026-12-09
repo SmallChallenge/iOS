@@ -12,7 +12,7 @@ struct TimeStampWhiteLogo: View {
         Image("logo_white")
             .resizable()
             .frame(width: 30, height: 30)
-            .padding(8)
+            .padding(4)
     }
 }
 

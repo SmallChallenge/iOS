@@ -64,6 +64,10 @@ class EditorViewModel: ObservableObject, MessageDisplayable {
                 selectedTemplateStyle = .fun
             case .fixel:
                 selectedTemplateStyle = .fixel
+                
+                // 이벤트 카테고리
+            case .event_new_year:
+                selectedTemplateStyle = .event_new_year
             }
             
             // 즐겨찾기 목록에 있는 경우엔, 카테고리를 '즐겨찾기' 선택시켜두기

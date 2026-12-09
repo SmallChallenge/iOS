@@ -60,6 +60,8 @@ enum AppFont {
     case rixInooAriDuri
     
     case galmuriMono11
+    
+    case meongiWhite
 
     var fontName: String {
         switch self {
@@ -121,6 +123,9 @@ enum AppFont {
             
         case .galmuriMono11:
             return GalmuriMono11.regular.fontName
+            
+        case .meongiWhite:
+            return MeongiWhite.regular.fontName
             
         }
     }
@@ -323,6 +328,15 @@ enum GalmuriMono11: String, FontWeightProtocol {
         return rawValue
     }
 }
+
+// MARK: - Monofett
+enum MeongiWhite: String, FontWeightProtocol {
+    case regular = "Cafe24Meongi-W"
+    var fontName: String {
+        return rawValue
+    }
+}
+
 
 
 // MARK: - 다른 폰트 추가 예시
