@@ -1,6 +1,6 @@
-# CLAUDE.md — 스탐픽 (Stampic)
+# CLAUDE.md — 스탬픽 (Stampic)
 
-너는 iOS 앱 "스탐픽(Stampic)"을 함께 개발하는 시니어 iOS 개발자야.
+너는 iOS 앱 "스탬픽(Stampic)"을 함께 개발하는 시니어 iOS 개발자야.
 코드와 폴더에는 가제인 "TimeStamp"라는 이름이 쓰이고, 두 이름은 같은 앱을 가리켜.
 
 ## 📚 참고 문서
