@@ -359,11 +359,11 @@ extension CameraHardwareManager: AVCaptureVideoDataOutputSampleBufferDelegate {
         }
 
         // 선택한 비율로 중앙 크롭
-        let croppedCGImage = crop(cgImage, toRatio: captureAspectRatio.value)
+//        let croppedCGImage = crop(cgImage, toRatio: captureAspectRatio.value)
 
         // 이미지를 정규화 (항상 올바른 방향으로 저장)
-        let image = UIImage(cgImage: croppedCGImage, scale: 1.0, orientation: .up)
-            .normalizedImage(isMirrored: isFrontCamera) ?? UIImage(cgImage: croppedCGImage, scale: 1.0, orientation: .up)
+        let image = UIImage(cgImage: cgImage, scale: 1.0, orientation: .up)
+            .normalizedImage(isMirrored: isFrontCamera) ?? UIImage(cgImage: cgImage, scale: 1.0, orientation: .up)
 
         // 플래시 끄기
         if let device = currentDevice, device.hasTorch {

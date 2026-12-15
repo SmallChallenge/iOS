@@ -19,6 +19,7 @@ struct EditorView: View {
     init(viewModel: EditorViewModel,
          capturedImage: UIImage,
          capturedDate: Date,
+         imageRatio: CameraAspectRatio,
          diContainer: CameraDIContainerProtocol,
          onGoBack: (() -> Void)?,
          onComplete: @escaping () -> Void) {
@@ -28,7 +29,7 @@ struct EditorView: View {
         self.diContainer = diContainer
         self.onGoBack = onGoBack
         self.onComplete = onComplete
-        self.imageRatio = (capturedImage.size.width / capturedImage.size.height >= 1) ? CameraAspectRatio.square : CameraAspectRatio.threeFour
+        self.imageRatio = imageRatio
     }
     
     // MARK: prevate property
@@ -36,7 +37,7 @@ struct EditorView: View {
     @State private var showLoginView: Bool = false
     @State private var navigateToPhotoSave = false
     @State private var editedImage: UIImage?
-    private let imageRatio: CameraAspectRatio
+    @State private var imageRatio: CameraAspectRatio
 
     private let imageCompositor = ImageCompositor()
 
@@ -71,6 +72,7 @@ struct EditorView: View {
                     .padding(.trailing, 20)
                 })
                 
+                // 비율 조절용 공백
                 if imageRatio == .square {
                     Spacer(minLength: 0)
                         .frame(minHeight: 0, maxHeight: 40)
@@ -78,8 +80,9 @@ struct EditorView: View {
 
                 
                 // MARK: 사진 화면 (사진+템플릿)
-                    editedImageView()
+                editedImageView()
                 
+                // 비율 조절용 공백
                 Spacer()
                     .frame(minHeight: 0, maxHeight: 30)
                     .layoutPriority(-1)
@@ -122,6 +125,13 @@ struct EditorView: View {
                     
                 
             } // ~VStack
+            .overlay(alignment: .trailing) {
+                AspectRatioButton(aspectRatio: $imageRatio)
+                    .padding(.trailing, 8)
+                    .offset(y: -50 )
+                    .transaction { $0.animation = nil }
+            }
+            .animation(.easeInOut(duration: 0.3), value: imageRatio)
 
             // 광고 로딩 중 오버레이
             if viewModel.isLoadingAd {
@@ -346,7 +356,7 @@ struct EditorView: View {
             template: viewModel.selectedTemplate.makeView(
                 displayDate: capturedDate,
                 hasLogo: viewModel.isOnLogo
-            )
+            ), imageRatio: imageRatio
         ) else {
             viewModel.toastMessage = AppMessage.saveFailed.text
             return
@@ -359,5 +369,5 @@ struct EditorView: View {
 }
 
 #Preview {
-    MockCameraDIContainer().makeEditorView(capturedImage: UIImage(named: "sampleImage2")!, capturedDate: Date(), onGoBack: {}, onComplete: {})
+    MockCameraDIContainer().makeEditorView(capturedImage: UIImage(named: "sampleImage2")!, capturedDate: Date(), imageRatio: .threeFour, onGoBack: {}, onComplete: {})
 }
