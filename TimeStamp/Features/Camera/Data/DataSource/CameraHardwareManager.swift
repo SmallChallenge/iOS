@@ -59,7 +59,7 @@ final class CameraHardwareManager: NSObject, ObservableObject {
     /// 표시용 줌 배율 (0.5x, 1x, 2x ...)
     @Published var displayZoom: CGFloat = 1.0
     /// 렌즈 버튼용 배율 목록 ([0.5, 1, 2] 등)
-    @Published var lensOptions: [CGFloat] = [1.0]
+    @Published var lensOptions: [CGFloat] = []
 
     /// raw zoom → 표시 배율 변환 기준 (초광각 있으면 보통 2.0)
     private var baseFactor: CGFloat = 1.0
@@ -241,26 +241,61 @@ final class CameraHardwareManager: NSObject, ObservableObject {
     }
 
     // MARK: - Zoom
-
     private func setupZoomInfo(for device: AVCaptureDevice) {
+        
+        // 카메라가 다음 렌즈로 바뀌는 모든 지점 (미니의 경우 [2.0], pro의 경우 [2.0, 6.0]
         let switchOvers = device.virtualDeviceSwitchOverVideoZoomFactors.map { CGFloat(truncating: $0) }
+        // 초광각이 있는지
         let hasUltraWide = device.constituentDevices.contains { $0.deviceType == .builtInUltraWideCamera }
 
-        baseFactor = (hasUltraWide ? switchOvers.first : nil) ?? 1.0
+        // iOS 18+: 시스템 카메라 UI가 쓰는 배율 변환값으로 1x 기준을 정함
+        // iOS 16~17: 초광각이 있으면 첫 렌즈 전환 지점을 1x로 보고 계산 (기존 방식)
+        if #available(iOS 18.0, *), device.displayVideoZoomFactorMultiplier > 0 {
+            baseFactor = 1.0 / device.displayVideoZoomFactorMultiplier
+        } else {
+            // 초광각이 있고 렌즈 첫 전환 지점 있으면, (렌즈 첫 전환 지점)값. 없으면 1.0
+            baseFactor = (hasUltraWide ? switchOvers.first : nil) ?? 1.0
+        }
 
         var options: [CGFloat] = []
-        if hasUltraWide { options.append(0.5) }
+        // 초광각 배율도 baseFactor 기준으로 계산
+        if hasUltraWide {
+            options.append((device.minAvailableVideoZoomFactor / baseFactor * 10).rounded() / 10)
+        }
         options.append(1.0)
+        
         let teleStart = hasUltraWide ? 1 : 0
         if switchOvers.count > teleStart {
             options += switchOvers[teleStart...].map { ($0 / baseFactor * 10).rounded() / 10 }
         }
+
+        // 시스템 카메라처럼 48MP 센서 크롭 배율(2x 등)도 버튼으로 노출
+        let cropFactors = secondaryNativeZoomFactors(for: device)
+        options += cropFactors.map { ($0 / baseFactor * 10).rounded() / 10 }
+
+        // 중복 제거 + 정렬 + 최대 배율 이하만 남김
+        options = Array(Set(options))
+            .filter { $0 <= maxDisplayZoom }
+            .sorted()
+
+        Logger.debug("[Zoom] min=\(device.minAvailableVideoZoomFactor) switchOvers=\(switchOvers) crop=\(cropFactors) base=\(baseFactor) options=\(options)")
 
         DispatchQueue.main.async {
             self.lensOptions = options
             self.displayZoom = 1.0
         }
         applyZoom(display: 1.0)
+    }
+
+    /// 센서 크롭(고해상도 센서의 2x 등) 줌 배율 목록 (디바이스 줌 기준값)
+    private func secondaryNativeZoomFactors(for device: AVCaptureDevice) -> [CGFloat] {
+        let active = device.activeFormat.secondaryNativeResolutionZoomFactors
+        // activeFormat에 값이 없으면 지원 포맷 전체에서 모음
+        let factors = active.isEmpty
+            ? device.formats.flatMap { $0.secondaryNativeResolutionZoomFactors }
+            : active
+        // 1x보다 큰 값만, 중복 제거
+        return Array(Set(factors)).filter { $0 > baseFactor }.sorted()
     }
 
     /// 표시 배율(0.5x, 1x, 3x...)로 줌 설정
@@ -324,11 +359,11 @@ extension CameraHardwareManager: AVCaptureVideoDataOutputSampleBufferDelegate {
         }
 
         // 선택한 비율로 중앙 크롭
-        let croppedCGImage = crop(cgImage, toRatio: captureAspectRatio.value)
+//        let croppedCGImage = crop(cgImage, toRatio: captureAspectRatio.value)
 
         // 이미지를 정규화 (항상 올바른 방향으로 저장)
-        let image = UIImage(cgImage: croppedCGImage, scale: 1.0, orientation: .up)
-            .normalizedImage(isMirrored: isFrontCamera) ?? UIImage(cgImage: croppedCGImage, scale: 1.0, orientation: .up)
+        let image = UIImage(cgImage: cgImage, scale: 1.0, orientation: .up)
+            .normalizedImage(isMirrored: isFrontCamera) ?? UIImage(cgImage: cgImage, scale: 1.0, orientation: .up)
 
         // 플래시 끄기
         if let device = currentDevice, device.hasTorch {

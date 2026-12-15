@@ -150,7 +150,8 @@ struct CameraView: View {
                 if let image = selectedImage {
                     diContainer.makeEditorView(
                         capturedImage: image,
-                        capturedDate: capturedDate ?? Date(), // 촬영시간 못가져왔으면, 지금.
+                        capturedDate: capturedDate ?? Date(),
+                        imageRatio: aspectRatio, // 촬영시간 못가져왔으면, 지금.
                         onGoBack: { navigateToEditor = false },
                         onComplete: onDismiss
                     )

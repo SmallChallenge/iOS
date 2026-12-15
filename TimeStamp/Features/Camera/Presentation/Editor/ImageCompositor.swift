@@ -14,12 +14,17 @@ struct ImageCompositor {
     // MARK: - Public Methods
 
     /// 배경 이미지와 템플릿 오버레이를 합성하여 최종 이미지 생성
+    /// - Parameters:
+    ///   - backgroundImage: 원본이미지
+    ///   - template: 시간 템플릿 뷰
+    ///   - imageRatio: 이미지 비율
+    /// - Returns: 이미지위에 템플릿뷰를 올린(합친) 사진
     func composeImage<TemplateView: View>(
         backgroundImage: UIImage,
-        template: TemplateView
+        template: TemplateView,
+        imageRatio: CameraAspectRatio
     ) -> UIImage? {
         
-        let imageRatio: CameraAspectRatio = (backgroundImage.size.width / backgroundImage.size.height >= 1) ? CameraAspectRatio.square : CameraAspectRatio.threeFour
         let imageWidth: CGFloat = UIScreen.main.bounds.width
         let templateSize = CGSize(
             width: imageWidth,
