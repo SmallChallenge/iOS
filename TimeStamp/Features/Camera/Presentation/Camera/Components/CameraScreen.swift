@@ -38,30 +38,12 @@ struct CameraScreen: View {
             .pinchZoom(currentZoom: viewModel.displayZoom) { zoom in
                 viewModel.setDisplayZoom(zoom)
             }
-
             .overlay(alignment: .trailing) {
-                Button {
-                    aspectRatio.toggle()
-                } label: {
-                    ZStack(alignment: .center) {
-                        Capsule()
-                            .frame(width: 72, height: 36, alignment: .center)
-                            .foregroundStyle(Color.black.opacity(0.5))
-
-                        HStack(alignment: .center, spacing: 6){
-                            Image("square_focus")
-                                .frame(width: 20, height: 20)
-
-                            Text(aspectRatio.toggled.title)
-                                .font(.pretendard(.medium), size: 14)
-                                .dynamicTypeSize(.large)
-                                .foregroundStyle(.gray50)
-                                .frame(width: 22, alignment: .center)
-                        }
-                    }
-                    .animation(nil, value: aspectRatio)
+                AspectRatioButton(aspectRatio: $aspectRatio)
                     .padding(.trailing, 8)
-                }
             }
     }
 }
+
+
+

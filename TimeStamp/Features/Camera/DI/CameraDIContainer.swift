@@ -22,6 +22,7 @@ protocol CameraDIContainerProtocol {
     func makeEditorView(
         capturedImage: UIImage,
         capturedDate: Date,
+        imageRatio: CameraAspectRatio,
         onGoBack: (() -> Void)?,
         onComplete: @escaping () -> Void
     ) -> EditorView
@@ -131,6 +132,7 @@ final class CameraDIContainer: CameraDIContainerProtocol {
     func makeEditorView(
         capturedImage: UIImage,
         capturedDate: Date,
+        imageRatio: CameraAspectRatio,
         onGoBack: (() -> Void)?,
         onComplete: @escaping () -> Void
     ) -> EditorView {
@@ -139,6 +141,7 @@ final class CameraDIContainer: CameraDIContainerProtocol {
             viewModel: vm,
             capturedImage: capturedImage,
             capturedDate: capturedDate,
+            imageRatio: imageRatio,
             diContainer: self,
             onGoBack: onGoBack,
             onComplete: onComplete
@@ -247,6 +250,7 @@ struct MockCameraDIContainer: CameraDIContainerProtocol {
     func makeEditorView(
         capturedImage: UIImage,
         capturedDate: Date,
+        imageRatio: CameraAspectRatio,
         onGoBack: (() -> Void)?,
         onComplete: @escaping () -> Void
     ) -> EditorView {
@@ -256,6 +260,7 @@ struct MockCameraDIContainer: CameraDIContainerProtocol {
             viewModel: viewModel,
             capturedImage: capturedImage,
             capturedDate: capturedDate,
+            imageRatio: imageRatio,
             diContainer: self,
             onGoBack: onGoBack,
             onComplete: onComplete
