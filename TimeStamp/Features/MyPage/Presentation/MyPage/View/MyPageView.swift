@@ -386,39 +386,27 @@ struct MyPageView: View {
         let userId = "\(viewModel.currentUser?.userId ?? -1)"
         let emailBody = EmailHelper.getSupportEmailBody(userId: userId)
         let subject = "[스탬픽] 서비스 문의"
-        
-        // 1단계: 아이폰 기본 Mail 앱 + 계정 설정이 되어 있는 경우
-        if MFMailComposeViewController.canSendMail() {
-            self.isShowingMailView = true
-            Logger.success("이메일 전송1")
-            return // 실행 후 종료
-        }
-        
-        // 2단계: (기본 앱은 없지만) 다른 메일 앱(Gmail, Outlook 등)이라도 있는 경우
+
+        // 1단계: mailto:// URL로 메일 앱 열기 (기본 메일 앱으로 설정된 앱으로 연다. : 기본 메일이나 Gmail, outlook 중)
         let encodedSubject = subject.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
         let encodedBody = emailBody.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
         let mailtoUrlString = "mailto:\(recipient)?subject=\(encodedSubject)&body=\(encodedBody)"
 
         if let url = URL(string: mailtoUrlString) {
-            // 1. 일단 열 수 있는지 확인
-            if UIApplication.shared.canOpenURL(url) {
-                UIApplication.shared.open(url, options: [:]) { success in
-                    if success {
-                        Logger.success("이메일 전송2 성공")
-                    } else {
-                        // [핵심] 열 수 있다고 했는데 실제 실행에 실패한 경우 (에러 115 방어)
-                        Logger.error("이메일 앱 실행 실패 - 복사 로직으로 이동")
-                        self.copyToClipboard(recipient: recipient)
-                    }
+            UIApplication.shared.open(url, options: [:]) { success in
+                if success {
+                    Logger.success("이메일 전송 성공")
+                } else {
+                    // 1단계 실패 시 바로 2단계(클립보드 복사)로 이동
+                    Logger.error("메일 앱 없음 - 클립보드 복사")
+                    self.copyToClipboard(recipient: recipient)
                 }
-                return
             }
-            // 2. 아예 열 수 있는 앱이 없는 경우
-            else {
-                self.copyToClipboard(recipient: recipient)
-                return
-            }
+            return
         }
+
+        // mailto URL 생성 실패 시 2단계로 이동
+        self.copyToClipboard(recipient: recipient)
     }
     
     // 메일 클립보드 복사

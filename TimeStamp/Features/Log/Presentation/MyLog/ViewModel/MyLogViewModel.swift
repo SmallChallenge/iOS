@@ -91,7 +91,6 @@ final class MyLogViewModel: ObservableObject, MessageDisplayable {
             .removeDuplicates()
             .receive(on: DispatchQueue.main)
             .sink { [weak self] loggedIn in
-                print(">>>>> 로그인 여부 변경 \(loggedIn)")
                 self?.refreshLogs()
             }
             .store(in: &cancellables)

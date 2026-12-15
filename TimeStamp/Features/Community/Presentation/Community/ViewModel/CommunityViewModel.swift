@@ -76,7 +76,6 @@ final class CommunityViewModel: ObservableObject, MessageDisplayable {
             .removeDuplicates()
             .receive(on: DispatchQueue.main)
             .sink { [weak self] loggedIn in
-                print(">>>>> 로그인 여부 변경 \(loggedIn)")
                 self?.loadFeeds(isRefresh: true)
             }
             .store(in: &cancellables)
