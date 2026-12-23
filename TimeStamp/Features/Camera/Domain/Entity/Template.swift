@@ -350,7 +350,7 @@ extension Template {
             templateId: "event_newyear_003",
             name: "NewYear3Template",
             viewBuilder: { date, hasLogo in
-                AnyView(NewYear1Template(displayDate: date, hasLogo: hasLogo))
+                AnyView(NewYear3Template(displayDate: date, hasLogo: hasLogo))
             }),
         
         
@@ -359,7 +359,7 @@ extension Template {
             templateId: "event_newyear_004",
             name: "NewYear4Template",
             viewBuilder: { date, hasLogo in
-                AnyView(NewYear1Template(displayDate: date, hasLogo: hasLogo))
+                AnyView(NewYear4Template(displayDate: date, hasLogo: hasLogo))
             }),
         
         
@@ -368,7 +368,7 @@ extension Template {
             templateId: "event_newyear_005",
             name: "NewYear5Template",
             viewBuilder: { date, hasLogo in
-                AnyView(NewYear1Template(displayDate: date, hasLogo: hasLogo))
+                AnyView(NewYear5Template(displayDate: date, hasLogo: hasLogo))
             }),
         
     ]

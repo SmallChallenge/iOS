@@ -66,6 +66,8 @@ enum AppFont {
     case gumiRomance
     
     case neurimboGothic
+    
+    case bookkMyungjo(BookkMyungjo)
 
     var fontName: String {
         switch self {
@@ -137,6 +139,8 @@ enum AppFont {
         case .neurimboGothic:
             return NeurimboGothic.regular.fontName
             
+        case .bookkMyungjo(let weight):
+            return weight.fontName
         }
     }
 }
@@ -359,6 +363,16 @@ enum GumiRomance: String, FontWeightProtocol {
 // MARK: - neurimboGothicRegular
 enum NeurimboGothic: String, FontWeightProtocol {
     case regular = "neurimboGothicRegular"
+    var fontName: String {
+        return rawValue
+    }
+}
+
+// MARK: - 부크크 명조 BookkMyungjo
+enum BookkMyungjo: String, FontWeightProtocol {
+    case bold = "BookkMyungjo-Bd"
+    case light = "BookkMyungjo-Lt"
+    
     var fontName: String {
         return rawValue
     }
