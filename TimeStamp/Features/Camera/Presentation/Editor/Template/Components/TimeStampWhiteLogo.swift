@@ -40,3 +40,8 @@ struct HiddenLogo: View {
     }
 }
 
+struct FixelLogo: View {
+    var body: some View {
+        Image("logo_fixel")
+    }
+}

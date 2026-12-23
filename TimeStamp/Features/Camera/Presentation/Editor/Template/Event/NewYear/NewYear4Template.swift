@@ -18,7 +18,7 @@ struct NewYear4Template: View, TemplateViewProtocol {
     var body: some View {
         ZStack (alignment: .bottom){
             
-            VStack(alignment: .center, spacing: -12) {
+            VStack(alignment: .center, spacing: -10) {
                 
                 Spacer()
                 
@@ -35,7 +35,7 @@ struct NewYear4Template: View, TemplateViewProtocol {
                 }
                 
                 OutlinedText(
-                    text: "Happy New Year",
+                    text: "Happy new year",
                     font: AppFont.gumiRomance.font(size: 32),
                     color: .white,
                     lineWidth: 3)
@@ -99,7 +99,7 @@ struct NewYear4Template: View, TemplateViewProtocol {
             ZStack {
                 Image("sampleImage")
                     .resizable()
-                
+               
                 NewYear4Template(displayDate: Date(), hasLogo: true)
             }
             .aspectRatio(1, contentMode: .fit)

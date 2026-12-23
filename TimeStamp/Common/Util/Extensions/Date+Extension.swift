@@ -92,6 +92,10 @@ extension Date {
         /// "yyyy년 MM월 dd일"
         case koreanDate = "yyyy년 MM월 dd일"
         
+        /// yyyy년 M월 d일
+        case koreanDate_yyyyM월d일 = "yyyy년 M월 d일"
+        
+        
         /// "yyyy년 MM월 dd일 HH:mm:ss"
         case koreanDateTime = "yyyy년 MM월 dd일 HH:mm:ss"
         
@@ -112,6 +116,9 @@ extension Date {
         
         /// 1월 1일 오후 2시 30분 ,,,, M월 d일 a h시 m분
         case koreaDate_M월d일_a_h시m분 = "M월 d일 a h시 m분"
+        
+        /// a h시 m분 오후 12시 32분
+        case koreaData_a_h시_m분 = "a h시 m분"
         
         
         // MARK:  한자

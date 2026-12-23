@@ -18,41 +18,50 @@ struct NewYear5Template: View, TemplateViewProtocol {
     var body: some View {
         VStack (alignment: .center){
             
-            VStack(alignment: .center, spacing: -4) {
-                Text("Happy New Year")
-                    .font(.neurimboGothic, size: 30, trackingPercent: 0.01)
-                    .foregroundStyle(Color.gray50)
-                
-                Text(displayDate.toString(.yyyy))
-                    .font(.neurimboGothic, size: 60, trackingPercent: 0.03)
-                    .foregroundStyle(Color.gray50)
-                
-            }
-            .padding(.top, 30)
-            .overlay(alignment: .topTrailing) {
-                Image("newyear_star")
-                    .offset(x: 46, y: 11)
-                
-            }
-            .overlay(alignment: .bottomLeading) {
-                Image("newyear_star2")
-                    .offset(x: -46, y: -17)
-            }
+           Image("newyear_start")
+                .resizable()
+                .frame(width: 252, height: 43)
+                .padding(16)
             
             Spacer()
             
-            
-            Text( displayDate.toString(.koreaDate_M월d일h시m분))
-                .font(.neurimboGothic, size: 22, trackingPercent: -0.01)
-                .foregroundStyle(Color.gray50)
-                .padding(.bottom, 24)
+            HStack(alignment: .center, spacing: 20) {
+                Image("newyear_sheep")
+                    .padding(.leading, 16)
                 
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("지금은 " + displayDate.toString(.koreanDate_yyyyM월d일))
+                        .font(.dungGeunMo(.regular), size: 14)
+                    Text(displayDate.toString(.koreaData_a_h시_m분, locale: .kr) + "이야.")
+                        .font(.dungGeunMo(.regular), size: 14)
+                    Text("올해도 열심히 해보자!")
+                        .font(.dungGeunMo(.regular), size: 14)
+                }
+                .foregroundStyle(.gray50)
+                
+                Spacer()
+                VStack {
+                    Spacer()
+                    Image("newyear_btn")
+                }
+                .padding(.trailing, 17)
+                .padding(.bottom, 23)
+                
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 92)
+            .background{
+                Rectangle()
+                    .fill(.black)
+            }
+            
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .overlay(alignment: .bottomTrailing, content: {
+        .overlay(alignment: .topTrailing, content: {
             if hasLogo {
-                NewYearLogo()
-                    .padding(16)
+                FixelLogo()
+                    .padding(.top, 22)
+                    .padding(.trailing, 24)
             }
         })
         

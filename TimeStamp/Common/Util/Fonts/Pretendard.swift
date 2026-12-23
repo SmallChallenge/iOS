@@ -210,7 +210,7 @@ enum PartialSans: String, FontWeightProtocol {
     }
 }
 
-// MARK: - DungGeunMo
+// MARK: - DungGeunMo 둥근모꼴
 enum DungGeunMo: String, FontWeightProtocol {
     case regular = "DungGeunMo"
     case bold = "BoldDunggeunmo"
