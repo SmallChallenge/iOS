@@ -46,6 +46,11 @@ extension Date {
         /// "MMMM do yyyy"
         case mmmmdoyyyy = "MMMM do yyyy"
         
+        /// "MMM d HH:mm" jun 1 12:11 (24시간)
+        case MMM_d_HH_mm = "MMM d HH:mm"
+        
+        case MMM_d_HH__mm = "MMM d HH : mm"
+        
         /// "E, d MMM"
         case edmmm = "E, d MMM"
         
@@ -79,11 +84,17 @@ extension Date {
         /// h:mm a
         case time_h_mm_a = "h:mm a"
         
+        case yyyy = "yyyy"
         
-        // 년 월 일
+        
+        //MARK: 년 월 일
         
         /// "yyyy년 MM월 dd일"
         case koreanDate = "yyyy년 MM월 dd일"
+        
+        /// yyyy년 M월 d일
+        case koreanDate_yyyyM월d일 = "yyyy년 M월 d일"
+        
         
         /// "yyyy년 MM월 dd일 HH:mm:ss"
         case koreanDateTime = "yyyy년 MM월 dd일 HH:mm:ss"
@@ -100,7 +111,17 @@ extension Date {
         /// yyyy년 MM월 dd일 (E) 띄어쓰기 있음
         case koreanDate_yyMM월dd일E = "yy년 MM월 dd일 (E)"
         
-        // 한자
+        /// M월 d일 h시 m분
+        case koreaDate_M월d일h시m분 = "M월 d일 H시 m분"
+        
+        /// 1월 1일 오후 2시 30분 ,,,, M월 d일 a h시 m분
+        case koreaDate_M월d일_a_h시m분 = "M월 d일 a h시 m분"
+        
+        /// a h시 m분 오후 12시 32분
+        case koreaData_a_h시_m분 = "a h시 m분"
+        
+        
+        // MARK:  한자
         
         /// yyyy年M月d日
         case yyyy年M月d日 = "yyyy年M月d日"

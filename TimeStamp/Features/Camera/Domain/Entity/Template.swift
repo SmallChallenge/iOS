@@ -14,6 +14,7 @@ enum TemplateStyle: String, CaseIterable {
     case accent
     case fun
     case fixel
+    case event_new_year
 }
 
 
@@ -21,7 +22,7 @@ enum TemplateStyle: String, CaseIterable {
 struct Template: Identifiable, Equatable {
     let style: TemplateStyle
     let templateId: String
-    let name: String // asset이름 가져올 때 씀.
+    let name: String // asset에서 썸네일 가져올 때 씀. (썸네일 이름)
     private let viewBuilder: (Date, Bool) -> AnyView
 
     var id: String { templateId }
@@ -323,5 +324,52 @@ extension Template {
             viewBuilder: { date, hasLogo in
                 AnyView(Digital8Template(displayDate: date, hasLogo: hasLogo))
             }),
+   
+    
+        // MARK: - Event Templates
+        
+        Template(
+            style: .event_new_year,
+            templateId: "event_newyear_001",
+            name: "NewYear1Template",
+            viewBuilder: { date, hasLogo in
+                AnyView(NewYear1Template(displayDate: date, hasLogo: hasLogo))
+            }),
+        
+        Template(
+            style: .event_new_year,
+            templateId: "event_newyear_002",
+            name: "NewYear2Template",
+            viewBuilder: { date, hasLogo in
+                AnyView(NewYear2Template(displayDate: date, hasLogo: hasLogo))
+            }),
+        
+        
+        Template(
+            style: .event_new_year,
+            templateId: "event_newyear_003",
+            name: "NewYear3Template",
+            viewBuilder: { date, hasLogo in
+                AnyView(NewYear3Template(displayDate: date, hasLogo: hasLogo))
+            }),
+        
+        
+        Template(
+            style: .event_new_year,
+            templateId: "event_newyear_004",
+            name: "NewYear4Template",
+            viewBuilder: { date, hasLogo in
+                AnyView(NewYear4Template(displayDate: date, hasLogo: hasLogo))
+            }),
+        
+        
+        Template(
+            style: .event_new_year,
+            templateId: "event_newyear_005",
+            name: "NewYear5Template",
+            viewBuilder: { date, hasLogo in
+                AnyView(NewYear5Template(displayDate: date, hasLogo: hasLogo))
+            }),
+        
     ]
 }
