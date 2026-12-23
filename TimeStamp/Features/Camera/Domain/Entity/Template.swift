@@ -341,7 +341,7 @@ extension Template {
             templateId: "event_newyear_002",
             name: "NewYear2Template",
             viewBuilder: { date, hasLogo in
-                AnyView(NewYear1Template(displayDate: date, hasLogo: hasLogo))
+                AnyView(NewYear2Template(displayDate: date, hasLogo: hasLogo))
             }),
         
         

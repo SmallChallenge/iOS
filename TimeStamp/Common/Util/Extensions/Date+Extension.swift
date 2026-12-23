@@ -107,6 +107,9 @@ extension Date {
         /// yyyy년 MM월 dd일 (E) 띄어쓰기 있음
         case koreanDate_yyMM월dd일E = "yy년 MM월 dd일 (E)"
         
+        /// M월 d일 h시 m분
+        case koreaDate_M월d일h시m분 = "M월 d일 H시 m분"
+        
         // 한자
         
         /// yyyy年M月d日

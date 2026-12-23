@@ -62,6 +62,10 @@ enum AppFont {
     case galmuriMono11
     
     case meongiWhite
+    
+    case gumiRomance
+    
+    case neurimboGothic
 
     var fontName: String {
         switch self {
@@ -126,6 +130,12 @@ enum AppFont {
             
         case .meongiWhite:
             return MeongiWhite.regular.fontName
+            
+        case .gumiRomance:
+            return GumiRomance.regular.fontName
+            
+        case .neurimboGothic:
+            return NeurimboGothic.regular.fontName
             
         }
     }
@@ -337,7 +347,22 @@ enum MeongiWhite: String, FontWeightProtocol {
     }
 }
 
+// MARK: - Gumi Romance
+enum GumiRomance: String, FontWeightProtocol {
+    case regular = "GumiRomance"
+    var fontName: String {
+        return rawValue
+    }
+}
 
+
+// MARK: - neurimboGothicRegular
+enum NeurimboGothic: String, FontWeightProtocol {
+    case regular = "neurimboGothicRegular"
+    var fontName: String {
+        return rawValue
+    }
+}
 
 // MARK: - 다른 폰트 추가 예시
 /*
