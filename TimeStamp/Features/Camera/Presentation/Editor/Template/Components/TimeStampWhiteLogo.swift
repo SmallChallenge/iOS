@@ -12,7 +12,7 @@ struct TimeStampWhiteLogo: View {
         Image("logo_white")
             .resizable()
             .frame(width: 30, height: 30)
-            .padding(8)
+            .padding(4)
     }
 }
 
@@ -21,5 +21,27 @@ struct TimeStampLogo: View {
         Image("logo_normal")
             .resizable()
             .frame(width: 38, height: 38)
+    }
+}
+
+struct NewYearLogo: View {
+    var body: some View {
+         Image("logo_newyear")
+            .resizable()
+            .frame(width: 38, height: 38)
+    }
+}
+
+struct HiddenLogo: View {
+    var body: some View {
+         Image("logo_hidden")
+//            .resizable()
+//            .frame(width: 38, height: 38)
+    }
+}
+
+struct FixelLogo: View {
+    var body: some View {
+        Image("logo_fixel")
     }
 }

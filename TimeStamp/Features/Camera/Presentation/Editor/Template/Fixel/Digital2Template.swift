@@ -15,7 +15,6 @@ struct Digital2Template: View , TemplateViewProtocol {
         
         
         VStack {
-            
             VStack(spacing: .zero){
                 Text(displayDate.toString(.time_hh_mm_a))
                     .font(.dungGeunMo(.regular), size: 50, trackingPercent: -0.04)

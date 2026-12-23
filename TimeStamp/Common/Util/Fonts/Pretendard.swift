@@ -60,6 +60,14 @@ enum AppFont {
     case rixInooAriDuri
     
     case galmuriMono11
+    
+    case meongiWhite
+    
+    case gumiRomance
+    
+    case neurimboGothic
+    
+    case bookkMyungjo(BookkMyungjo)
 
     var fontName: String {
         switch self {
@@ -122,6 +130,17 @@ enum AppFont {
         case .galmuriMono11:
             return GalmuriMono11.regular.fontName
             
+        case .meongiWhite:
+            return MeongiWhite.regular.fontName
+            
+        case .gumiRomance:
+            return GumiRomance.regular.fontName
+            
+        case .neurimboGothic:
+            return NeurimboGothic.regular.fontName
+            
+        case .bookkMyungjo(let weight):
+            return weight.fontName
         }
     }
 }
@@ -191,7 +210,7 @@ enum PartialSans: String, FontWeightProtocol {
     }
 }
 
-// MARK: - DungGeunMo
+// MARK: - DungGeunMo 둥근모꼴
 enum DungGeunMo: String, FontWeightProtocol {
     case regular = "DungGeunMo"
     case bold = "BoldDunggeunmo"
@@ -324,6 +343,40 @@ enum GalmuriMono11: String, FontWeightProtocol {
     }
 }
 
+// MARK: - Monofett
+enum MeongiWhite: String, FontWeightProtocol {
+    case regular = "Cafe24Meongi-W"
+    var fontName: String {
+        return rawValue
+    }
+}
+
+// MARK: - Gumi Romance 낭만있구미
+enum GumiRomance: String, FontWeightProtocol {
+    case regular = "GumiRomance"
+    var fontName: String {
+        return rawValue
+    }
+}
+
+
+// MARK: - neurimboGothicRegular
+enum NeurimboGothic: String, FontWeightProtocol {
+    case regular = "neurimboGothicRegular"
+    var fontName: String {
+        return rawValue
+    }
+}
+
+// MARK: - 부크크 명조 BookkMyungjo
+enum BookkMyungjo: String, FontWeightProtocol {
+    case bold = "BookkMyungjo-Bd"
+    case light = "BookkMyungjo-Lt"
+    
+    var fontName: String {
+        return rawValue
+    }
+}
 
 // MARK: - 다른 폰트 추가 예시
 /*
@@ -396,5 +449,11 @@ extension AppFont {
     /// UIFont 반환
     func uiFont(size: CGFloat) -> UIFont {
         return UIFont(name: fontName, size: size) ?? UIFont.systemFont(ofSize: size)
+    }
+    
+    /// SwiftUI Font 반환
+    func font(size: CGFloat) -> Font {
+        // fixedSize: 기존 uiFont(size:)처럼 크기를 고정함
+        return .custom(fontName, fixedSize: size)
     }
 }
