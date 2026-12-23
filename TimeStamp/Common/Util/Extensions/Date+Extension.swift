@@ -49,6 +49,8 @@ extension Date {
         /// "MMM d HH:mm" jun 1 12:11 (24시간)
         case MMM_d_HH_mm = "MMM d HH:mm"
         
+        case MMM_d_HH__mm = "MMM d HH : mm"
+        
         /// "E, d MMM"
         case edmmm = "E, d MMM"
         

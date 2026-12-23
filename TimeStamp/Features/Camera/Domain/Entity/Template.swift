@@ -22,7 +22,7 @@ enum TemplateStyle: String, CaseIterable {
 struct Template: Identifiable, Equatable {
     let style: TemplateStyle
     let templateId: String
-    let name: String // asset이름 가져올 때 씀.
+    let name: String // asset에서 썸네일 가져올 때 씀. (썸네일 이름)
     private let viewBuilder: (Date, Bool) -> AnyView
 
     var id: String { templateId }
@@ -330,8 +330,43 @@ extension Template {
         
         Template(
             style: .event_new_year,
-            templateId: "newyear_001",
+            templateId: "event_newyear_001",
             name: "NewYear1Template",
+            viewBuilder: { date, hasLogo in
+                AnyView(NewYear1Template(displayDate: date, hasLogo: hasLogo))
+            }),
+        
+        Template(
+            style: .event_new_year,
+            templateId: "event_newyear_002",
+            name: "NewYear2Template",
+            viewBuilder: { date, hasLogo in
+                AnyView(NewYear1Template(displayDate: date, hasLogo: hasLogo))
+            }),
+        
+        
+        Template(
+            style: .event_new_year,
+            templateId: "event_newyear_003",
+            name: "NewYear3Template",
+            viewBuilder: { date, hasLogo in
+                AnyView(NewYear1Template(displayDate: date, hasLogo: hasLogo))
+            }),
+        
+        
+        Template(
+            style: .event_new_year,
+            templateId: "event_newyear_004",
+            name: "NewYear4Template",
+            viewBuilder: { date, hasLogo in
+                AnyView(NewYear1Template(displayDate: date, hasLogo: hasLogo))
+            }),
+        
+        
+        Template(
+            style: .event_new_year,
+            templateId: "event_newyear_005",
+            name: "NewYear5Template",
             viewBuilder: { date, hasLogo in
                 AnyView(NewYear1Template(displayDate: date, hasLogo: hasLogo))
             }),

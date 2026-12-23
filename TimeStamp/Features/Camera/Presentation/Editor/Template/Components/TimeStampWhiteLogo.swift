@@ -23,3 +23,11 @@ struct TimeStampLogo: View {
             .frame(width: 38, height: 38)
     }
 }
+
+struct NewYearLogo: View {
+    var body: some View {
+         Image("logo_newyear")
+            .resizable()
+            .frame(width: 38, height: 38)
+    }
+}
