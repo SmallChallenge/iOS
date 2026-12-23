@@ -31,3 +31,12 @@ struct NewYearLogo: View {
             .frame(width: 38, height: 38)
     }
 }
+
+struct HiddenLogo: View {
+    var body: some View {
+         Image("logo_hidden")
+//            .resizable()
+//            .frame(width: 38, height: 38)
+    }
+}
+

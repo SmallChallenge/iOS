@@ -351,7 +351,7 @@ enum MeongiWhite: String, FontWeightProtocol {
     }
 }
 
-// MARK: - Gumi Romance
+// MARK: - Gumi Romance 낭만있구미
 enum GumiRomance: String, FontWeightProtocol {
     case regular = "GumiRomance"
     var fontName: String {
@@ -449,5 +449,11 @@ extension AppFont {
     /// UIFont 반환
     func uiFont(size: CGFloat) -> UIFont {
         return UIFont(name: fontName, size: size) ?? UIFont.systemFont(ofSize: size)
+    }
+    
+    /// SwiftUI Font 반환
+    func font(size: CGFloat) -> Font {
+        // fixedSize: 기존 uiFont(size:)처럼 크기를 고정함
+        return .custom(fontName, fixedSize: size)
     }
 }
