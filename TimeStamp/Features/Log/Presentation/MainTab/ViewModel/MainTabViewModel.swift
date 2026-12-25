@@ -24,16 +24,19 @@ final class MainTabViewModel: ObservableObject {
     }
     
     // MARK: - Output Properties
-    
+
     /// 리뷰팝업 띄울지 여부
     @Published var showReviewPopup: Bool = false
-    
+
     @Published var toastMessage: String?
-    
+
     // 자동저장끄기 스낵바 띄우기
     @Published var showAutoSaveOffSnackbar: Bool = false
-    
 
+    // 공지사항 팝업
+    @Published var noticeViewData: NoticePopupViewData?
+    @Published var showNotice: Bool = false
+    
     // MARK: - Methods
 
     /// 로컬 기록 개수 확인
@@ -102,5 +105,29 @@ final class MainTabViewModel: ObservableObject {
     // 자동저장 끄기
     func setAutoSaveOff() {
         useCase.setAutoSaveOff()
+    }
+
+    /// 활성 공지사항 조회 (오늘 이미 본 경우 스킵)
+    func checkNoticeIfNeeded() {
+        Logger.debug("공지사항 조회 시작...")
+        Task {
+            do {
+                // UseCase에서 모든 로직 처리 (이미 봤으면 nil 반환)
+                if let notice = try await useCase.checkAndGetNotice() {
+                    Logger.debug("공지사항 표시: \(notice.title)")
+                    self.noticeViewData = notice
+                    self.showNotice = true
+                } else {
+                    Logger.debug("표시할 공지사항이 없습니다.")
+                }
+            } catch {
+                Logger.error("공지사항 조회 실패: \(error)")
+            }
+        }
+    }
+
+    /// 오늘 공지사항을 본 것으로 표시
+    func setNoticeShownToday() {
+        useCase.setNoticeShownToday()
     }
 }

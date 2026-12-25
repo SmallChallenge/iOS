@@ -408,7 +408,7 @@ extension CameraHardwareManager: AVCaptureVideoDataOutputSampleBufferDelegate {
 extension UIImage {
     /// 이미지를 정규화하여 항상 올바른 방향으로 반환 (기기별 차이 제거)
     func normalizedImage(isMirrored: Bool = false) -> UIImage? {
-        guard let cgImage = self.cgImage else { return nil }
+        guard let cgImage else { return nil }
 
         let size = self.size
         let renderer = UIGraphicsImageRenderer(size: size)

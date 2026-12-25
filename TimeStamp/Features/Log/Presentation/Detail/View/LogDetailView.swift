@@ -63,7 +63,7 @@ struct LogDetailView: View {
                     }
                     
                     if !viewModel.isPublicVisibility() {
-                        NoticeBanner("게스트 게시물은 공개 범위를 수정할 수 없어요.")
+                        InfoBannerView("게스트 게시물은 공개 범위를 수정할 수 없어요.")
                     }
                 }
                 .overlay(alignment: .topLeading) {

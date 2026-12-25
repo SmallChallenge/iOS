@@ -58,4 +58,60 @@ struct MainTabUseCase: MainTabUseCaseProtocol {
     func setAutoSaveOff() {
         repository.setIsAutoSave(false)
     }
+
+    /// 활성 공지사항 조회 및 AnnouncementPopupViewData로 변환
+    func fetchActiveNotices() async throws -> [NoticePopupViewData] {
+        // Repository에서 모든 공지를 조회
+        let notices = try await repository.fetchNotices()
+
+        // 활성 공지만 필터링하고 변환
+        return notices
+            .filter { $0.isActive }
+            .map { notice in
+                // entity to viewData
+                switch notice.displayType {
+                case let .image(imageUrl, linkUrl):
+                    return NoticePopupViewData(
+                        id: notice.noticeId,
+                        title: notice.title,
+                        displayType: .image(imageUrl: imageUrl, linkUrl: linkUrl)
+                    )
+                case let .webView(contentUrl):
+                    return NoticePopupViewData(
+                        id: notice.noticeId,
+                        title: notice.title,
+                        displayType: .webView(contentUrl: contentUrl)
+                    )
+                }
+            }
+    }
+
+    /// 오늘 공지사항을 이미 봤으면 nil, 아니면 첫 번째 공지 반환
+    func checkAndGetNotice() async throws -> NoticePopupViewData? {
+        // 이미 봤으면 nil 반환
+        if repository.isAnnouncementShownToday() {
+            Logger.debug("오늘 이미 공지사항을 봤습니다.")
+            return nil
+        }
+
+        Logger.debug("활성 공지사항 조회 시작...")
+
+        // 활성 공지사항 조회
+        let notices = try await fetchActiveNotices()
+        Logger.debug("활성 공지사항: \(notices.count)개")
+
+        // 첫 번째 공지만 반환 (오늘 본 것으로 표시하지 않음 - onSkipToday에서 처리)
+        if let firstNotice = notices.first {
+            Logger.debug("첫 번째 공지 반환: \(firstNotice.title)")
+            return firstNotice
+        }
+
+        Logger.debug("활성 공지사항이 없습니다.")
+        return nil
+    }
+
+    /// 오늘 공지사항을 본 것으로 표시
+    func setNoticeShownToday() {
+        repository.setAnnouncementShownToday()
+    }
 }

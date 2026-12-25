@@ -10,6 +10,7 @@ import SwiftUI
 import AVFoundation
 import MessageUI
 
+
 struct MainTabView: View {
     @ObservedObject private var authManager = AuthManager.shared
     @StateObject private var viewModel: MainTabViewModel
@@ -21,14 +22,18 @@ struct MainTabView: View {
     @State private var presentMypage: Bool = false
     @State private var selectedLog: TimeStampLogViewData? = nil
 
-    
+
     @State private var showLoginView: Bool = false
     @State private var showLimitReachedPopup: Bool = false
-    
+
     /// 문의 메일 보내기 띄우기
     @State private var isShowingMailView = false
 
     @State private var triggerCommunityRefresh: Bool = false
+
+    // 공지사항 팝업
+    @State private var noticeLinkUrl: String?
+    @State private var showNoticeWebView: Bool = false
     
     
     init(container: AppDIContainer, viewModel: MainTabViewModel, selectedTab: Int = 0) {
@@ -101,6 +106,9 @@ struct MainTabView: View {
                 if selectedTab == 1 {
                     selectedTab = 0
                     showCamera = true
+                } else {
+                    // 공지사항 조회
+                    viewModel.checkNoticeIfNeeded()
                 }
             }
             .overlay(alignment: .bottom) { // 스낵바[자동저장끄기]
@@ -178,7 +186,36 @@ struct MainTabView: View {
             .sheet(isPresented: $isShowingMailView) {
                 MailView(userId: "\(authManager.currentUser?.userId ?? -1)")
             }
-            
+            // 공지사항 팝업
+            .popup(isPresented: $viewModel.showNotice, content: {
+                if let notice = viewModel.noticeViewData {
+                    NoticePopupView(
+                        viewData: notice,
+                        onImageTapped: { linkUrl in
+                            noticeLinkUrl = linkUrl
+                            showNoticeWebView = true
+                        },
+                        onSkipToday: {
+                            // 오늘 본 것으로 표시
+                            viewModel.setNoticeShownToday()
+                        },
+                        onCloseTapped: {
+                            // 팝업 닫기
+                            viewModel.showNotice = false
+                        }
+                    )
+                }
+            })
+            // 공지사항 웹뷰
+            .sheet(isPresented: $showNoticeWebView) {
+                if let urlString = noticeLinkUrl {
+                    
+                    container.makeWebView(url: urlString, onDismiss: {
+                        showNoticeWebView = false
+                    })
+                }
+            }
+
         } // ~NavigationStack
     }
     
@@ -208,6 +245,7 @@ struct MainTabView: View {
             }
         )
     }
+    
     
     // MARK: -
     
