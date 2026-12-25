@@ -17,8 +17,8 @@ struct PopupModifier<PopupContent: View>: ViewModifier {
             content
             
             if isPresented {
-                // 배경
-                Color.gray900.opacity(0.3)
+                // 배경 (투명도 70%)
+                Color.gray900.opacity(0.7)
                     .ignoresSafeArea()
                     .transition(.opacity)
 

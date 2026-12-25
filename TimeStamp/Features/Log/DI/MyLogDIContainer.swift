@@ -45,11 +45,18 @@ struct MyLogDIContainer: MyLogDIContainerProtocol {
     private func makeMyLogApiClient() -> MyLogApiClientProtocol {
         return MyLogApiClient(session: session)
     }
+    private func makeNoticeApiClient() -> NoticeApiClientProtocol {
+        NoticeApiClient(session: session)
+    }
     
     
     // MARK: - MainTab
+    private func makeMainTabRepository() -> MainTabRepositoryProtocol {
+        let apiClient = makeNoticeApiClient()
+        return MainTabRepository(noticeApiClient: apiClient)
+    }
     private func makeMainTabUseCase() -> MainTabUseCaseProtocol {
-        let repo = MainTabRepository()
+        let repo = makeMainTabRepository()
         let myLogRepo = makeMyLogRepository()
         return MainTabUseCase(repository: repo, myLogRepository: myLogRepo)
     }
@@ -162,6 +169,18 @@ struct MockMyLogDIContainer: MyLogDIContainerProtocol {
         return MainTabView(container: AppDIContainer.shared, viewModel: viewModel, selectedTab: 0)
     }
     struct MockMainTabUseCase: MainTabUseCaseProtocol {
+        func setNoticeShownToday() {
+            
+        }
+        
+        func fetchActiveNotices() async throws -> [NoticePopupViewData] {
+            []
+        }
+        
+        func checkAndGetNotice() async throws -> NoticePopupViewData? {
+            return nil
+        }
+        
         func checkAutoSaveSnackBar() -> Bool {
             return false
         }

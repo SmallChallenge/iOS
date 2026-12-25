@@ -27,15 +27,17 @@ struct NewYear5Template: View, TemplateViewProtocol {
             
             HStack(alignment: .center, spacing: 20) {
                 Image("newyear_sheep")
+                    .resizable()
+                    .frame(width: 75, height: 64)
                     .padding(.leading, 16)
                 
                 VStack(alignment: .leading, spacing: 2) {
                     Text("지금은 " + displayDate.toString(.koreanDate_yyyyM월d일))
-                        .font(.dungGeunMo(.regular), size: 14)
+                        .font(.dungGeunMo(.regular), size: 15)
                     Text(displayDate.toString(.koreaData_a_h시_m분, locale: .kr) + "이야.")
-                        .font(.dungGeunMo(.regular), size: 14)
+                        .font(.dungGeunMo(.regular), size: 15)
                     Text("올해도 열심히 해보자!")
-                        .font(.dungGeunMo(.regular), size: 14)
+                        .font(.dungGeunMo(.regular), size: 15)
                 }
                 .foregroundStyle(.gray50)
                 

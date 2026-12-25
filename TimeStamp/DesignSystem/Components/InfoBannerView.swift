@@ -1,5 +1,5 @@
 //
-//  NoticeBanner.swift
+//  InfoBannerView.swift
 //  TimeStamp
 //
 //  Created by 임주희 on 1/2/26.
@@ -8,7 +8,7 @@
 
 import SwiftUI
 
-struct NoticeBanner: View {
+struct InfoBannerView: View {
     let content: String
     init(_ content: String) {
         self.content = content
