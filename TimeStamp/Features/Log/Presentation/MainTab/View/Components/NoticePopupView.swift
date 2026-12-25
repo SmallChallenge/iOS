@@ -10,21 +10,18 @@ import Kingfisher
 
 struct NoticePopupView: View {
     let viewData: NoticePopupViewData
-    @Environment(\.horizontalSizeClass) var horizontalSizeClass
     var onImageTapped: ((String) -> Void)?  // 이미지 탭 시 linkUrl 반환
     var onSkipToday: (() -> Void)?  // 오늘 하루 보지 않기 선택
     var onCloseTapped: (() -> Void)?  // 닫기 버튼 선택
 
     var body: some View {
-        // PopupModifier가 70% 투명도 배경을 제공하므로 팝업 콘텐츠만 표시
         VStack(spacing: 0) {
             switch viewData.displayType {
             case .image(let imageUrl, let linkUrl):
-                // 이미지 (311:565 비율 고정, 최대 높이 450으로 제한해서 버튼이 보이게)
+                // 이미지 (311:565 비율 고정)
                 KFImage(URL(string: imageUrl))
                     .resizable()
                     .aspectRatio(311/565, contentMode: .fit)
-                    .background(Color.white)
                     .onTapGesture {
                         onImageTapped?(linkUrl)
                     }
@@ -32,23 +29,17 @@ struct NoticePopupView: View {
             case .webView(_):
                 // WebView 디스플레이 타입 (추후 구현)
                 Text("WebView")
-                    .frame(maxWidth: .infinity, maxHeight: 450)
             }
 
             // 버튼 영역 (오늘 하루 보지않기, 닫기 버튼)
             controller
         }
-        .background(Color.black.opacity(0.7))
+        .background(Color.gray900)
+        .frame(maxWidth: 360)
         .cornerRadius(16)
-        .frame(maxWidth: contentWidth(sizeClass: horizontalSizeClass))
+        .roundedBorder(color: .gray700, radius: 16, lineWidth: 0.2)
     }
 
-    // 화면 크기에 따른 콘텐츠 너비 계산
-    private func contentWidth(sizeClass: UserInterfaceSizeClass?) -> CGFloat {
-        // 태블릿(regular): 최대 너비 360
-        // 휴대폰(compact): 최대 너비 400
-        sizeClass == .regular ? 360 : 400
-    }
     
     private var controller: some View {
 
@@ -86,7 +77,6 @@ struct NoticePopupView: View {
             .padding(.horizontal, 20)
             .frame(height: 56)
         }
-        .background(Color.gray900)
     }
 }
 
