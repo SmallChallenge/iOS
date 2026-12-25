@@ -15,14 +15,16 @@ final class MainTabViewModel: ObservableObject {
     // MARK: - Properties
     private var authManager = AuthManager.shared
     private let useCase: MainTabUseCaseProtocol
-    
+    // 공지사항 조회를 한 번만 하도록 보호
+    private var hasCheckedNotice: Bool = false
+
 
     // MARK: - Init
 
     init(useCase: MainTabUseCaseProtocol) {
         self.useCase = useCase
     }
-    
+
     // MARK: - Output Properties
 
     /// 리뷰팝업 띄울지 여부
@@ -107,12 +109,19 @@ final class MainTabViewModel: ObservableObject {
         useCase.setAutoSaveOff()
     }
 
-    /// 활성 공지사항 조회 (오늘 이미 본 경우 스킵)
+    /// 활성 공지사항 조회 (앱 사용 중에는 한 번만)
     func checkNoticeIfNeeded() {
+        // 이미 한 번 조회했으면 스킵 (앱 종료 전까지 반복 조회 방지)
+        guard !hasCheckedNotice else {
+            Logger.debug("공지사항은 이미 한 번 조회했습니다.")
+            return
+        }
+
+        hasCheckedNotice = true
         Logger.debug("공지사항 조회 시작...")
         Task {
             do {
-                // UseCase에서 모든 로직 처리 (이미 봤으면 nil 반환)
+                // UseCase에서 모든 로직 처리
                 if let notice = try await useCase.checkAndGetNotice() {
                     Logger.debug("공지사항 표시: \(notice.title)")
                     self.noticeViewData = notice

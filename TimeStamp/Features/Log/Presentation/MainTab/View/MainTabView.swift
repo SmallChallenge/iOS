@@ -100,14 +100,14 @@ struct MainTabView: View {
             .task {
                 // 추적 권한 요청
                 await viewModel.requestAuthorization()
+
+                // 공지사항 조회 (뷰 처음 로드 시 한 번만 실행)
+                viewModel.checkNoticeIfNeeded()
             }
             .onAppear {
                 if selectedTab == 1 {
                     selectedTab = 0
                     showCamera = true
-                } else {
-                    // 공지사항 조회
-                    viewModel.checkNoticeIfNeeded()
                 }
             }
             .overlay(alignment: .bottom) { // 스낵바[자동저장끄기]
