@@ -33,7 +33,6 @@ struct MainTabView: View {
 
     // 공지사항 팝업
     @State private var noticeLinkUrl: String?
-    @State private var showNoticeWebView: Bool = false
     
     
     init(container: AppDIContainer, viewModel: MainTabViewModel, selectedTab: Int = 0) {
@@ -192,8 +191,8 @@ struct MainTabView: View {
                     NoticePopupView(
                         viewData: notice,
                         onImageTapped: { linkUrl in
+                            // sheet(item:)이 String? 바인딩하므로, 값만 설정하면 자동 띄워짐
                             noticeLinkUrl = linkUrl
-                            showNoticeWebView = true
                         },
                         onSkipToday: {
                             // 오늘 본 것으로 표시
@@ -207,11 +206,13 @@ struct MainTabView: View {
                 }
             })
             // 공지사항 웹뷰
-            .sheet(isPresented: $showNoticeWebView) {
+            .sheet(isPresented: Binding(
+                get: { noticeLinkUrl != nil },
+                set: { if !$0 { noticeLinkUrl = nil } }
+            )) {
                 if let urlString = noticeLinkUrl {
-                    
                     container.makeWebView(url: urlString, onDismiss: {
-                        showNoticeWebView = false
+                        noticeLinkUrl = nil
                     })
                 }
             }
